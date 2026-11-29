@@ -7,12 +7,12 @@
         <link rel="website" href="https://sineforge.art/">SineForge Website</link>
       </metadata>
       <version name="2.5.0" author="SineForge" time="2026-11-29T11:13:57Z">
-        <source platform="win64" file="reaper_MyDaw_x64.dll" hash="1220719b4916f6fd952252a67bf26c61bebff678ac67daee1beabfa99701d443bfc2">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_x64.dll</source>
-        <source platform="win64" type="data" file="MyDaw/mydaw_config_win64.zip" hash="12204b84c14cee533af05c5ea5848560e49c59866fdfe59e41e9b7eaaa4f1b20454e">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_win64.zip</source>
-        <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib" hash="1220046ad60f34fd93a2c682402de76281ddbfdbe9381601c3353aa9251dabe90eca">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_arm64.dylib</source>
-        <source platform="darwin-arm64" type="data" file="MyDaw/mydaw_config_macos_arm64.zip" hash="1220759f1e3f7f035d270910c82bd85065fb1bec33d8968891a52557513633c38ec5">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_macos_arm64.zip</source>
-        <source platform="darwin64" file="reaper_MyDaw_x64.dylib" hash="122028db472d93835d183f852bc028385781a65f227e51c480c8f34ee51871db7485">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_x64.dylib</source>
-        <source platform="darwin64" type="data" file="MyDaw/mydaw_config_macos_x64.zip" hash="1220c320b75f502034c816fb85cdd26f47f1dd784bc947b983f188b274abdd106aa2">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_macos_x64.zip</source>
+        <source platform="win64" file="reaper_MyDaw_x64.dll">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_x64.dll</source>
+        <source platform="win64" type="data" file="MyDaw/mydaw_config_win64.zip">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_win64.zip</source>
+        <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_arm64.dylib</source>
+        <source platform="darwin-arm64" type="data" file="MyDaw/mydaw_config_macos_arm64.zip">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_macos_arm64.zip</source>
+        <source platform="darwin64" file="reaper_MyDaw_x64.dylib">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_x64.dylib</source>
+        <source platform="darwin64" type="data" file="MyDaw/mydaw_config_macos_x64.zip">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_macos_x64.zip</source>
       </version>
     </reapack>
   </category>
