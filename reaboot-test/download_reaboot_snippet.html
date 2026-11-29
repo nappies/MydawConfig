@@ -1,0 +1,44 @@
+<!-- Drop-in MyDaw Signed Installer button (powered by official signed ReaBoot v1.2.0) -->
+<div id="mydaw-reaboot-installer" style="max-width:560px;font-family:system-ui,sans-serif;">
+  <button id="mydaw-download-btn" type="button" style="padding:12px 20px;font-size:16px;font-weight:600;cursor:pointer;">
+    Download MyDaw Installer (Signed)
+  </button>
+  <p id="mydaw-download-status" style="margin-top:10px;font-size:14px;opacity:0.85;">
+    1. Click to copy the MyDaw recipe and download the signed ReaBoot installer.<br>
+    2. Run ReaBoot and choose <strong>Portable REAPER installation</strong>.<br>
+    3. Click <strong>Start REAPER</strong> &mdash; MyDaw will finish applying themes, fonts, and settings automatically.
+  </p>
+</div>
+<script>
+(function() {
+  const RECIPE_JSON = "{\n  \"name\": \"MyDaw\",\n  \"sub_title\": \"Ableton-inspired workflow extension & configuration for REAPER\",\n  \"description\": \"Installs portable REAPER, ReaPack, the MyDaw extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.\",\n  \"website\": \"https://sineforge.art/\",\n  \"required_packages\": [\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest\"\n  ],\n  \"features\": {\n    \"sws\": {\n      \"name\": \"SWS/S&M Extension\",\n      \"default\": true,\n      \"description\": \"Recommended REAPER extension used by many MyDaw actions and scripts.\",\n      \"packages\": [\n        \"https://raw.githubusercontent.com/ReaTeam/Extensions/master/index.xml#p=Extensions/reaper-oss_SWS.ext&v=latest\"\n      ]\n    }\n  }\n}";
+  const REABOOT_BASE = "https://github.com/helgoboss/reaboot/releases/download/v1.2.0/";
+
+  function detectAsset() {
+    const ua = navigator.userAgent || "";
+    const plat = (navigator.platform || "").toLowerCase();
+    if (ua.includes("Windows") || plat.includes("win")) {
+      return "ReaBoot-windows-x64.exe";
+    }
+    if (ua.includes("Mac") || plat.includes("mac")) {
+      return "ReaBoot-macos-arm64.zip";
+    }
+    return "ReaBoot-linux-x86_64.deb";
+  }
+
+  const btn = document.getElementById("mydaw-download-btn");
+  const status = document.getElementById("mydaw-download-status");
+  if (!btn) return;
+
+  btn.addEventListener("click", async function() {
+    try {
+      await navigator.clipboard.writeText(RECIPE_JSON);
+      status.innerHTML = "Recipe copied to clipboard! Starting signed ReaBoot download... " +
+        "Run ReaBoot, pick <strong>Portable REAPER</strong>, then click <strong>Start REAPER</strong>.";
+    } catch (e) {
+      status.innerHTML = "Download started. If ReaBoot asks for a recipe, copy <code>mydaw-recipe.json</code> and paste it into ReaBoot.";
+    }
+    window.location.href = REABOOT_BASE + detectAsset();
+  });
+})();
+</script>
