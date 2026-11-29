@@ -1,55 +1,38 @@
-# MyDaw — Тестовая установка через подписанный ReaBoot (Online и Offline)
+# MyDaw — Простая установка (Online и Offline)
 
-> **Статус:** на **Windows x64** работает полный цикл (установка + автоприменение конфига и шрифтов).  
-> На **macOS** файлы конфига уже упакованы, но автоприменение заработает после пересборки `.dylib` из новой ветки на Mac/CI.
+> **Важно:** MyDaw работает **только с портативной копией REAPER** (чтобы не сломать вашу обычную установку REAPER).
+>
+> **Статус:** на **Windows x64** полный цикл работает уже сейчас. На **macOS** автоприменение заработает сразу после пересборки `.dylib` на Mac/CI.
 
 ---
 
-## Способ 1. Онлайн-установка (рекомендуемый, через подписанный ReaBoot)
+## Онлайн-установка (подписанный ReaBoot, без предупреждений Windows/macOS)
 
-Не требует отключения SmartScreen / Gatekeeper и прав администратора.
-
-1. **Откройте страницу установки MyDaw в ReaBoot:**  
+1. Откройте ссылку:  
    👉 [Установить MyDaw через ReaBoot](https://www.reaboot.com/install/https%3A%2F%2Fraw.githubusercontent.com%2Fnappies%2FMydawConfig%2Fmaster%2Freaboot-test%2Fmydaw-recipe.json)
-2. На странице нажмите кнопку скачивания для вашей системы (**Windows x64** / **macOS ARM64** / **macOS Intel**).  
-   *(Кнопка одновременно скачает подписанный установщик ReaBoot и скопирует рецепт MyDaw в буфер обмена.)*
-3. **Запустите скачанный ReaBoot.**  
-   Он сам определит рецепт и покажет: *«Today we are going to install MyDaw»*.  
-   *(Если не определил — скопируйте ссылку ниже и нажмите в ReaBoot «Paste custom recipe»):*
-   ```
-   https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw-recipe.json
-   ```
-4. Нажмите **Let's go!**
-5. Выберите **Portable REAPER installation** → укажите **новую пустую папку** (например, `C:\MyDawReaper` или `~/MyDawReaper`).  
-   *(Важно: выбирайте именно Portable, чтобы не затронуть вашу обычную копию REAPER.)*
-6. Нажмите **Continue** → проверьте галочку SWS (рекомендуется оставить включённой) → нажмите **Install**.  
-   ReaBoot сам скачает и установит официальный REAPER, ReaPack, расширение MyDaw и пакет конфига.
-7. По завершении нажмите в ReaBoot кнопку **Start REAPER**.
-8. Через 1 секунду после запуска REAPER появится окно **MyDaw Config Setup** → нажмите **Yes**.  
-   MyDaw автоматически распакует темы, скрипты, хоткеи, установит пользовательские шрифты, настроит `reaper.ini`, создаст ярлык `ReaperMydaw` на рабочем столе и сам перезапустит REAPER уже в виде MyDaw.
+2. Нажмите кнопку скачивания для вашей системы (**Windows x64** / **macOS ARM64** / **macOS Intel**) и запустите скачанный **ReaBoot**.
+3. Нажмите **Let's go!** → выберите **Portable REAPER installation** → укажите **новую пустую папку** (например `C:\MyDaw`).  
+   *(Если случайно выбрать Main REAPER, MyDaw предупредит и ничего не перезапишет.)*
+4. Нажмите **Continue** → **Install** → в конце нажмите **Start REAPER**.
+5. **Всё!** REAPER откроется, MyDaw сам (без лишних вопросов) установит темы, скрипты, шрифты, настройки, создаст ярлык **ReaperMydaw** на рабочем столе и сам перезапустит REAPER уже в виде MyDaw.
 
 ---
 
-## Способ 2. Оффлайн-установка (без интернета на целевом ПК)
+## Оффлайн-установка (3 простых шага, без ReaPack и без интернета)
 
-Заранее скачайте (на компьютере с интернетом) 3 файла:
-1. Официальный установщик REAPER с [reaper.fm](https://www.reaper.fm/download.php).
-2. Официальный ReaPack с [reapack.com](https://reapack.com/) (`reaper_reapack-x64.dll` для Win64 или `reaper_reapack-arm64.dylib` / `x64.dylib` для macOS).
-3. Оффлайн-архив MyDaw для вашей системы:
-   - Windows x64: [`MyDaw_Offline_win64.ReaPack`](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_win64.ReaPack)
-   - macOS Apple Silicon: [`MyDaw_Offline_macos_arm64.ReaPack`](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_macos_arm64.ReaPack)
-   - macOS Intel: [`MyDaw_Offline_macos_x64.ReaPack`](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_macos_x64.ReaPack)
+Заранее скачайте 2 файла:
+1. Официальный REAPER: https://www.reaper.fm/download.php
+2. Оффлайн-архив MyDaw для вашей системы:
+   - **Windows x64:** [MyDaw_Offline_win64.zip](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_win64.zip)
+   - **macOS Apple Silicon (M1–M4):** [MyDaw_Offline_macos_arm64.zip](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_macos_arm64.zip)
+   - **macOS Intel:** [MyDaw_Offline_macos_x64.zip](https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/MyDaw_Offline_macos_x64.zip)
 
-**Установка на оффлайн-компьютере:**
-1. Установите **REAPER в портативном режиме** в пустую папку (на Windows в установщике поставьте галочку **Portable install**; на macOS скопируйте `REAPER.app` в пустую папку и создайте рядом пустой файл `reaper.ini`).
-2. Скопируйте файл ReaPack в папку `UserPlugins` внутри папки портативного REAPER.
-3. Запустите REAPER → в верхнем меню откройте **Extensions → ReaPack → Import/export → Import archive...**
-4. Выберите скачанный файл `MyDaw_Offline_<ваша_система>.ReaPack` и подтвердите импорт.
-5. **Перезапустите REAPER.**
-6. После запуска появится окно **MyDaw Config Setup** → нажмите **Yes**. Конфиг, шрифты и настройки применятся полностью оффлайн, после чего REAPER сам перезапустится.
+**На Windows:**
+1. Запустите установщик REAPER → поставьте галочку **Portable install** → установите в новую пустую папку (например `C:\MyDaw`).
+2. Распакуйте **`MyDaw_Offline_win64.zip`** прямо в эту папку (`C:\MyDaw`).
+3. Запустите `reaper.exe` — MyDaw сам всё установит и перезапустит REAPER.
 
----
-
-### Ручное повторное применение конфига
-В любой момент внутри REAPER можно открыть **Actions → Show action list** и запустить:
-- **`MyDaw: Install / Reapply Config from ZIP...`** — переустановить конфиг из локального `Data/MyDaw/mydaw_config_*.zip` или выбрать любой ZIP-пакет вручную.
+**На macOS:**
+1. Распакуйте **`MyDaw_Offline_macos_*.zip`** в новую пустую папку (например `MyDaw`). *(Пустой файл `reaper.ini` для портативного режима уже внутри.)*
+2. Откройте скачанный образ REAPER и перетащите **`REAPER.app`** в эту же папку `MyDaw`.
+3. Запустите `REAPER.app` — MyDaw сам всё установит и перезапустит REAPER.
