@@ -6,7 +6,7 @@
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}{\pard \ql \f0 \sa180 \b \fs32 MyDaw Extension & Config\par}{\pard \ql \f0 \sa180 Minimalist Ableton-inspired workflow extension and configuration for REAPER.\par}}]]></description>
         <link rel="website" href="https://sineforge.art/">SineForge Website</link>
       </metadata>
-      <version name="2.5.0" author="SineForge" time="2026-11-30T15:01:18Z">
+      <version name="2.5.0" author="SineForge" time="2026-11-30T15:31:37Z">
         <source platform="win64" file="reaper_MyDaw_x64.dll">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_x64.dll</source>
         <source platform="win64" type="data" file="MyDaw/mydaw_config_win64.zip">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/mydaw_config_win64.zip</source>
         <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/reaper_MyDaw_arm64.dylib</source>
