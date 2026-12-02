@@ -67,8 +67,8 @@
 ]]></description>
         <link rel="website" href="https://sineforge.art/">Product page</link>
       </metadata>
-      <version name="3.0.0" author="SineForge" time="2026-12-02T19:00:00Z">
-        <changelog><![CDATA[+ Initial ReaBoot / auto-apply configuration package for MyDaw 3.0.0]]></changelog>
+      <version name="2.600.0" author="SineForge" time="2026-12-02T19:00:00Z">
+        <changelog><![CDATA[+ Initial ReaBoot / auto-apply configuration package for MyDaw 2.600.0]]></changelog>
         <source platform="win64" file="MyDaw/mydaw_config_win64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_win64.zip</source>
         <source platform="darwin64" file="MyDaw/mydaw_config_macos_x64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_macos_x64.zip</source>
         <source platform="darwin-arm64" file="MyDaw/mydaw_config_macos_arm64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_macos_arm64.zip</source>
