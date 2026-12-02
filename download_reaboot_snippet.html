@@ -361,35 +361,41 @@
   const offlineLink = document.getElementById("mydaw-offline-link");
 
   let selectedPlatform = "win64";
-  let detectedPlatform = "win64";
+  let detectedPlatform = null;
+  let macArchUncertain = false;
   let userPickedManually = false;
 
   function detectInitialPlatform() {
     const ua = navigator.userAgent || "";
     const plat = (navigator.platform || "").toLowerCase();
     if (ua.includes("Windows") || plat.includes("win")) {
-      return "win64";
+      return { selected: "win64", detected: "win64", uncertainMac: false };
     }
     if (ua.includes("Mac") || plat.includes("mac")) {
       try {
         const canvas = document.createElement("canvas");
-        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        const gl = canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
         if (gl) {
           const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-          if (dbg) {
-            const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").toLowerCase();
-            if (renderer.includes("apple") && !renderer.includes("software")) {
-              return "macos_arm64";
-            }
-            if (renderer.includes("intel") || renderer.includes("amd") || renderer.includes("radeon") || renderer.includes("nvidia")) {
-              return "macos_x64";
-            }
+          const parts = [
+            dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "",
+            String(gl.getParameter(gl.RENDERER) || ""),
+          ];
+          const renderer = parts.join(" ").toLowerCase();
+          // Check discrete/Intel GPUs first; Safari spoofs generic "Apple GPU" on BOTH Intel & Apple Silicon Macs.
+          if (/\b(intel|amd|radeon|nvidia|geforce|iris|uhd|hd graphics)\b/.test(renderer)) {
+            return { selected: "macos_x64", detected: "macos_x64", uncertainMac: false };
+          }
+          if (/\bapple\s+m[1-9]\b/.test(renderer) && !renderer.includes("software")) {
+            return { selected: "macos_arm64", detected: "macos_arm64", uncertainMac: false };
           }
         }
       } catch (_) {}
-      return "macos_arm64";
+      // Browser hides Mac CPU architecture (e.g. Safari/Firefox generic "Apple GPU"):
+      // do not show a false "Detected" badge; let user verify Apple Silicon vs Intel.
+      return { selected: "macos_arm64", detected: null, uncertainMac: true };
     }
-    return "win64";
+    return { selected: "win64", detected: null, uncertainMac: false };
   }
 
   function setStatus(html, kind) {
@@ -443,21 +449,40 @@
     }
   }
 
-  detectedPlatform = detectInitialPlatform();
-  selectedPlatform = detectedPlatform;
+  const initDet = detectInitialPlatform();
+  detectedPlatform = initDet.detected;
+  selectedPlatform = initDet.selected;
+  macArchUncertain = initDet.uncertainMac;
   render();
+  if (macArchUncertain) {
+    setStatus(
+      "Your browser hides Mac CPU architecture. Please confirm <strong>macOS Apple Silicon (M1–M4)</strong> vs <strong>macOS Intel</strong> via <strong> → About This Mac</strong> before downloading.",
+      "warn"
+    );
+  }
 
   if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
     navigator.userAgentData.getHighEntropyValues(["platform", "architecture"]).then(function(vals) {
       const p = String(vals.platform || "").toLowerCase();
       const arch = String(vals.architecture || "").toLowerCase();
       if (p.includes("mac")) {
-        detectedPlatform = arch.includes("arm") ? "macos_arm64" : "macos_x64";
+        if (arch.includes("arm")) {
+          detectedPlatform = "macos_arm64";
+          macArchUncertain = false;
+        } else if (arch.includes("x86") || arch.includes("intel")) {
+          detectedPlatform = "macos_x64";
+          macArchUncertain = false;
+        }
       } else if (p.includes("win")) {
         detectedPlatform = "win64";
+        macArchUncertain = false;
       }
-      if (!userPickedManually) {
+      if (!userPickedManually && detectedPlatform) {
         selectedPlatform = detectedPlatform;
+      }
+      if (!macArchUncertain && statusEl && statusEl.classList.contains("is-warn")) {
+        statusEl.className = "md-status";
+        statusEl.innerHTML = "";
       }
       render();
     }).catch(function() {});
