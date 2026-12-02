@@ -1,15 +1,40 @@
-# Trigger: manual run via GitHub Actions UI ("Run workflow").
-# Effect:
-#   1. Current release files (no tag)  →  renamed to _old
-#   2. Beta files (_beta)              →  renamed to release (no tag)
-#
-# Example (Windows installer):
-#   MyDaw-Windows-x64.exe      (stable)  →  MyDaw-Windows-x64_old.exe
-#   MyDaw-Windows-x64_beta.exe (beta)    →  MyDaw-Windows-x64.exe  (new stable)
+name: Promote Beta to Stable Release
+
+# Trigger: manual run via GitHub Actions UI ("Run workflow") or Dashboard.
+# Effect (atomic):
+#   1. Validates target SemVer (strictly > previous stable in ReaPack) and checks
+#      all 3 platform *_beta extension binaries exist before touching anything.
+#   2. Current stable files -> renamed to *_old
+#   3. Beta files (*_beta)  -> promoted to stable (no suffix)
+#   4. Updates version.h (stable only), index.xml (ISO-8601 UTC + changelog),
+#      and release-manifest.json in one commit.
+
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable SemVer version (e.g. 3.0.0; must be > 2.520 in ReaPack)'
+        required: true
+        type: string
+      changelog:
+        description: 'ReaPack changelog entries (multiline supported)'
+        required: false
+        default: ''
+        type: string
+      include_config_zips:
+        description: 'Include root mydaw_config_*.zip data payloads in ReaPack entry (ReaBoot)'
+        required: false
+        default: false
+        type: boolean
+      keep_beta_files:
+        description: 'Keep *_beta files alongside promoted stable files'
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: write
+
 jobs:
   promote-beta-to-release:
     runs-on: ubuntu-latest
@@ -19,8 +44,27 @@ jobs:
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
         fetch-depth: 1
-    - name: Promote beta assets to release
+
+    - name: Pre-flight validation (SemVer + required beta artifacts)
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
       run: |
+        set -euo pipefail
+        for req in reaper_MyDaw_x64_beta.dll reaper_MyDaw_x64_beta.dylib reaper_MyDaw_arm64_beta.dylib; do
+          if [ ! -f "$req" ]; then
+            echo "ERROR: Missing required beta binary: $req" >&2
+            exit 1
+          fi
+        done
+        python3 .github/scripts/release_utils.py validate-promote-version \
+          --repo-dir . \
+          --version "$TARGET_VERSION"
+
+    - name: Promote beta assets to stable (and demote previous stable to _old)
+      env:
+        KEEP_BETA: ${{ inputs.keep_beta_files }}
+      run: |
+        set -euo pipefail
         shopt -s nullglob
         promote() {
           local ext="$1"
@@ -31,27 +75,57 @@ jobs:
             old_file="${base}_old.${ext}"
             echo "Beta file found: $beta_file"
             if [ -f "$release_file" ]; then
-              echo "  Renaming $release_file  →  $old_file"
+              echo "  Demoting $release_file -> $old_file"
               git mv -f "$release_file" "$old_file"
             else
               echo "  No existing stable file $release_file found; skipping demotion."
             fi
-            echo "  Renaming $beta_file  →  $release_file"
-            git mv -f "$beta_file" "$release_file"
+            if [ "$KEEP_BETA" = "true" ]; then
+              echo "  Copying $beta_file -> $release_file (keeping beta)"
+              cp -f "$beta_file" "$release_file"
+            else
+              echo "  Promoting $beta_file -> $release_file"
+              git mv -f "$beta_file" "$release_file"
+            fi
           done
         }
-        promote "exe"
-        promote "zip"
         promote "dll"
         promote "dylib"
+        promote "exe"
+        promote "zip"
+
+    - name: Update version.h, index.xml, and release-manifest.json
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
+        CHANGELOG_TEXT: ${{ inputs.changelog }}
+        INCLUDE_ZIPS: ${{ inputs.include_config_zips }}
+        KEEP_BETA: ${{ inputs.keep_beta_files }}
+      run: |
+        set -euo pipefail
+        EXTRA_ARGS=()
+        if [ "$INCLUDE_ZIPS" = "true" ]; then
+          EXTRA_ARGS+=(--include-config-zips)
+        fi
+        if [ "$KEEP_BETA" = "true" ]; then
+          EXTRA_ARGS+=(--keep-beta)
+        fi
+        python3 .github/scripts/release_utils.py promote \
+          --repo-dir . \
+          --version "$TARGET_VERSION" \
+          --changelog "$CHANGELOG_TEXT" \
+          "${EXTRA_ARGS[@]}"
+        python3 .github/scripts/release_utils.py validate --repo-dir .
+
     - name: Commit and Push
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add .
+        git add -A
         if git diff --staged --quiet; then
-          echo "No beta files found – nothing to promote."
+          echo "No changes to commit."
         else
-          git commit -m "release: promote beta → stable, stable → old"
+          git commit -m "release(stable): promote beta -> ${TARGET_VERSION} (update version.h, index.xml, manifest)"
           git push
         fi
