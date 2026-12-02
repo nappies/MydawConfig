@@ -60,9 +60,19 @@ def clean_reaper_extstate(text: str) -> str:
     return "".join(cleaned)
 
 
+DROP_REAPER_INI_KEYS_RE = re.compile(
+    r"^\s*("
+    r"lastcwd"
+    r"|coreaudioindevnew|coreaudiooutdevnew|coreaudioindev|coreaudiooutdev"
+    r"|asio_driver|wasapi_indev|wasapi_outdev|waveout_indev|waveout_outdev|dsound_indev|dsound_outdev"
+    r")\s*=",
+    re.IGNORECASE,
+)
+
+
 def clean_reaper_ini(text: str) -> str:
     lines = text.splitlines(keepends=True)
-    cleaned = [l for l in lines if not re.match(r"^\s*lastcwd\s*=", l, re.IGNORECASE)]
+    cleaned = [l for l in lines if not DROP_REAPER_INI_KEYS_RE.match(l)]
     return "".join(cleaned)
 
 
