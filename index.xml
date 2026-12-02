@@ -57,4 +57,23 @@
     </reapack>
   </category>
 
+  <category name="Data">
+    <reapack name="MyDaw_Config.zip" type="data" desc="MyDaw Configuration Package">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}}
+{\pard \ql \f0 \sa180 \b \fs32 MyDaw Configuration Package\par}
+{\pard \ql \f0 \sa180 Themes, keymaps, scripts, fonts, and settings payload applied automatically by the MyDaw REAPER extension.\par}
+}
+]]></description>
+        <link rel="website" href="https://sineforge.art/">Product page</link>
+      </metadata>
+      <version name="3.0.0" author="SineForge" time="2026-12-02T19:00:00Z">
+        <changelog><![CDATA[+ Initial ReaBoot / auto-apply configuration package for MyDaw 3.0.0]]></changelog>
+        <source platform="win64" file="MyDaw/mydaw_config_win64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_win64.zip</source>
+        <source platform="darwin64" file="MyDaw/mydaw_config_macos_x64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_macos_x64.zip</source>
+        <source platform="darwin-arm64" file="MyDaw/mydaw_config_macos_arm64.zip">https://github.com/nappies/MydawConfig/raw/refs/heads/master/mydaw_config_macos_arm64.zip</source>
+      </version>
+    </reapack>
+  </category>
+
 </index>

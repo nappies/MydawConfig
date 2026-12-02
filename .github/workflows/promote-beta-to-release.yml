@@ -22,14 +22,19 @@ on:
         default: ''
         type: string
       include_config_zips:
-        description: 'Include root mydaw_config_*.zip data payloads in ReaPack entry (ReaBoot)'
+        description: 'Update Data/MyDaw_Config.zip in index.xml with root mydaw_config_*.zip (ReaBoot)'
         required: false
-        default: false
+        default: true
         type: boolean
       keep_beta_files:
         description: 'Keep *_beta files alongside promoted stable files'
         required: false
         default: false
+        type: boolean
+      stamp_offline_installers:
+        description: 'Rebuild & force-push 1-commit offline branch with stamped Rust installers (Win/macOS)'
+        required: false
+        default: true
         type: boolean
 
 permissions:
@@ -129,3 +134,13 @@ jobs:
           git commit -m "release(stable): promote beta -> ${TARGET_VERSION} (update version.h, index.xml, manifest)"
           git push
         fi
+
+  stamp-offline-prod:
+    needs: promote-beta-to-release
+    if: inputs.stamp_offline_installers
+    uses: ./.github/workflows/stamp-offline-installers.yml
+    with:
+      channel: prod
+      version: ${{ inputs.version }}
+      stub_tag: latest
+    secrets: inherit

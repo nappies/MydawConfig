@@ -204,25 +204,32 @@ def upsert_version_in_index(
     timestamp_iso: str,
     sources: list[tuple[str, str, str, str | None]],
     changelog: str = "",
+    package_name: str = "MyDaw_Extension.ext",
 ) -> None:
     raw = index_path.read_text(encoding="utf-8")
     block = build_version_xml_block(version_name, timestamp_iso, sources, changelog)
 
-    # Replace existing <version name="...">...</version> if present; otherwise insert before </reapack>.
+    pkg_re = re.compile(
+        rf'(<reapack\s+[^>]*name="{re.escape(package_name)}"[^>]*>)(.*?)(</reapack>)',
+        re.DOTALL,
+    )
+    m_pkg = pkg_re.search(raw)
+    if not m_pkg:
+        raise ValueError(f"Could not find <reapack name=\"{package_name}\"> in {index_path}")
+
+    pkg_open, pkg_body, pkg_close = m_pkg.groups()
+
     existing_re = re.compile(
         rf'[ \t]*<version\s+name="{re.escape(version_name)}"[^>]*>.*?</version>',
         re.DOTALL,
     )
-    if existing_re.search(raw):
-        updated = existing_re.sub(block, raw, count=1)
+    if existing_re.search(pkg_body):
+        new_body = existing_re.sub(block, pkg_body, count=1)
     else:
-        marker = "</reapack>"
-        idx = raw.rfind(marker)
-        if idx == -1:
-            raise ValueError(f"Could not find </reapack> in {index_path}")
-        line_start = raw.rfind("\n", 0, idx)
-        insert_pos = line_start + 1 if line_start != -1 else idx
-        updated = raw[:insert_pos] + "\n" + block + "\n\n" + raw[insert_pos:]
+        trimmed = pkg_body.rstrip()
+        new_body = trimmed + "\n\n" + block + "\n    "
+
+    updated = raw[: m_pkg.start()] + pkg_open + new_body + pkg_close + raw[m_pkg.end() :]
 
     # Validate XML well-formedness before writing.
     ET.fromstring(updated.encode("utf-8"))
@@ -313,16 +320,17 @@ def cmd_promote(args: argparse.Namespace) -> int:
             print(f"ERROR: Missing promoted stable binary: {stable_name}", file=sys.stderr)
             return 1
 
-    sources: list[tuple[str, str, str, str | None]] = [
+    ext_sources: list[tuple[str, str, str, str | None]] = [
         (platform, stable_name, stable_name, None)
         for platform, stable_name in REQUIRED_STABLE_BINS
     ]
+    config_sources: list[tuple[str, str, str, str | None]] = []
     if args.include_config_zips:
         for platform, target_path, repo_zip in CONFIG_ZIPS:
             if not (repo_dir / repo_zip).is_file():
                 print(f"ERROR: --include-config-zips set, but missing {repo_zip}", file=sys.stderr)
                 return 1
-            sources.append((platform, target_path, repo_zip, "data"))
+            config_sources.append((platform, target_path, repo_zip, None))
 
     manifest = load_manifest(manifest_path)
     prev_prod = manifest.get("prod")
@@ -331,7 +339,18 @@ def cmd_promote(args: argparse.Namespace) -> int:
     source_tag = prev_beta.get("tag", version)
 
     write_stable_version_h(version_h_path, version, commit_sha)
-    upsert_version_in_index(index_path, version, now_iso, sources, args.changelog or "")
+    upsert_version_in_index(
+        index_path, version, now_iso, ext_sources, args.changelog or "", package_name="MyDaw_Extension.ext"
+    )
+    if config_sources:
+        upsert_version_in_index(
+            index_path,
+            version,
+            now_iso,
+            config_sources,
+            args.changelog or f"MyDaw configuration package for {version}",
+            package_name="MyDaw_Config.zip",
+        )
 
     stable_files = [s for _, s in REQUIRED_STABLE_BINS] + [
         "MyDaw-Windows-x64.exe",
