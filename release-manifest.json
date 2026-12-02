@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T15:49:56Z",
+  "updated_at": "2026-12-02T20:02:23Z",
   "prod": {
     "version": "2.520",
     "promoted_from_tag": "legacy-promote-c82295c",
@@ -34,23 +34,23 @@
     }
   },
   "beta": {
-    "version": "0.42-beta.1",
-    "tag": "0.42",
-    "commit": "ecbead4",
-    "run_id": "",
-    "published_at": "2026-09-03T13:49:43Z",
+    "version": "2.600.0-beta.1",
+    "tag": "2.600.0-beta.1",
+    "commit": "8de471d010671085354402d4f8a5682167028c2e",
+    "run_id": "46956514613",
+    "published_at": "2026-12-02T20:02:22Z",
     "files": {
       "reaper_MyDaw_x64_beta.dll": {
-        "size": 5181952,
-        "sha256": "602c8df522f745fbed71ba5a761ebe14d9953107338b53cf8e9296167ec20608"
+        "size": 8795648,
+        "sha256": "eee91add16982f61dba42f5eadf935ea8910b265d71a04d54143115025a60c45"
       },
       "reaper_MyDaw_x64_beta.dylib": {
-        "size": 4428736,
-        "sha256": "fd25da8e2ebf8ff09271bb0757862f6799c96b3d68904fb6b4f139e1ea0f8a7d"
+        "size": 9129024,
+        "sha256": "c0cc5a7435b8b31e6de007e027ca21cee7fb476f9eede437ce5d8d3c7fe9939b"
       },
       "reaper_MyDaw_arm64_beta.dylib": {
-        "size": 4146408,
-        "sha256": "2c76c62c4707a4530b1cac7a53de9357f194be191552ec208ad06f101da8ea77"
+        "size": 8355208,
+        "sha256": "26a95d56de3d873ce0477c8ffe4c1ae1f0c7c10d5c5eece889a57f3e277859ab"
       },
       "MyDaw-Windows-x64_beta.exe": {
         "size": 41893883,
