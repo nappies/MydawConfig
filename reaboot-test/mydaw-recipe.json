@@ -1,10 +1,11 @@
 {
-  "name": "MyDaw",
-  "sub_title": "Ableton-inspired workflow extension & configuration for REAPER",
-  "description": "Installs REAPER (Main or Portable), ReaPack, the MyDaw extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.",
+  "name": "MyDaw (Beta)",
+  "sub_title": "Pre-release beta channel for MyDaw REAPER extension & configuration",
+  "description": "Installs REAPER (Main or Portable), ReaPack, the latest MyDaw pre-release beta extension, and the MyDaw config payload.",
   "website": "https://sineforge.art/",
   "skip_additional_packages": true,
   "required_packages": [
-    "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot-test/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest"
+    "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest-pre",
+    "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&v=latest"
   ]
 }
