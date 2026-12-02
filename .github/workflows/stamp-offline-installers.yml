@@ -1,0 +1,250 @@
+name: Stamp Offline Installers
+
+# Stamps all 3 cross-platform Rust offline installers (Windows x64, macOS ARM64, macOS Intel)
+# using prebuilt stubs from nappies/MyDawOfflineInstaller and publishes them as a SINGLE
+# orphan commit to branch `offline` (prod) or `offline-beta` (beta) — zero git history bloat.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Release channel to package (prod -> branch offline, beta -> branch offline-beta)'
+        required: true
+        default: 'prod'
+        type: choice
+        options:
+          - prod
+          - beta
+      version:
+        description: 'Version label for offline_meta.json (leave empty to auto-read from release-manifest.json)'
+        required: false
+        default: ''
+        type: string
+      stub_tag:
+        description: 'MyDawOfflineInstaller stub release tag (e.g. latest or v1.0.0)'
+        required: false
+        default: 'latest'
+        type: string
+  workflow_call:
+    inputs:
+      channel:
+        required: false
+        default: 'prod'
+        type: string
+      version:
+        required: false
+        default: ''
+        type: string
+      stub_tag:
+        required: false
+        default: 'latest'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  stamp-and-publish:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout MydawConfig (master)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download prebuilt Rust stubs & stamp_payload.py
+        env:
+          STUB_TAG: ${{ inputs.stub_tag || 'latest' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mydaw-stubs
+          if [ "$STUB_TAG" = "latest" ]; then
+            BASE_URL="https://github.com/nappies/MyDawOfflineInstaller/releases/latest/download"
+          else
+            BASE_URL="https://github.com/nappies/MyDawOfflineInstaller/releases/download/${STUB_TAG}"
+          fi
+          for f in \
+            mydaw-offline-stub-win64.exe \
+            mydaw-offline-stub-macos_arm64.app.zip \
+            mydaw-offline-stub-macos_x64.app.zip \
+            stamp_payload.py; do
+            echo "Downloading $BASE_URL/$f"
+            curl -fsSL -o "/tmp/mydaw-stubs/$f" "$BASE_URL/$f"
+          done
+          ls -lh /tmp/mydaw-stubs
+
+      - name: Build payloads & stamp installers (all 3 platforms)
+        env:
+          CHANNEL: ${{ inputs.channel || 'prod' }}
+          VERSION_OVERRIDE: ${{ inputs.version || '' }}
+          STUB_TAG: ${{ inputs.stub_tag || 'latest' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime as dt
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          repo = Path(".").resolve()
+          channel = os.environ["CHANNEL"].strip().lower()
+          version = os.environ["VERSION_OVERRIDE"].strip()
+          stub_tag = os.environ["STUB_TAG"].strip()
+
+          manifest_path = repo / "release-manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+          if not version:
+              ch_obj = manifest.get(channel) or {}
+              version = ch_obj.get("version") or ""
+          if not version:
+              print(f"ERROR: Could not determine version for channel={channel!r}; pass version input.", file=sys.stderr)
+              sys.exit(1)
+
+          suffix = "_beta" if channel == "beta" else ""
+          targets = [
+              (
+                  "win64",
+                  f"reaper_MyDaw_x64{suffix}.dll",
+                  "reaper_MyDaw_x64.dll",
+                  "mydaw_config_win64.zip",
+                  "/tmp/mydaw-stubs/mydaw-offline-stub-win64.exe",
+                  "MyDaw_Offline_Setup_win64.exe",
+              ),
+              (
+                  "macos_arm64",
+                  f"reaper_MyDaw_arm64{suffix}.dylib",
+                  "reaper_MyDaw_arm64.dylib",
+                  "mydaw_config_macos_arm64.zip",
+                  "/tmp/mydaw-stubs/mydaw-offline-stub-macos_arm64.app.zip",
+                  "MyDaw_Offline_Setup_macos_arm64.app.zip",
+              ),
+              (
+                  "macos_x64",
+                  f"reaper_MyDaw_x64{suffix}.dylib",
+                  "reaper_MyDaw_x64.dylib",
+                  "mydaw_config_macos_x64.zip",
+                  "/tmp/mydaw-stubs/mydaw-offline-stub-macos_x64.app.zip",
+                  "MyDaw_Offline_Setup_macos_x64.app.zip",
+              ),
+          ]
+
+          work = Path("/tmp/mydaw-offline-out")
+          work.mkdir(parents=True, exist_ok=True)
+          payload_dir = Path("/tmp/mydaw-payloads")
+          payload_dir.mkdir(parents=True, exist_ok=True)
+
+          files_meta = {}
+          sha_lines = []
+
+          for plat, src_plugin, dst_plugin, cfg_zip, stub_path, out_name in targets:
+              plugin_path = repo / src_plugin
+              config_path = repo / cfg_zip
+              if not plugin_path.is_file():
+                  print(f"ERROR: Missing plugin binary: {plugin_path}", file=sys.stderr)
+                  sys.exit(1)
+              if not config_path.is_file():
+                  print(f"ERROR: Missing config archive: {config_path}", file=sys.stderr)
+                  sys.exit(1)
+
+              payload_zip = payload_dir / f"MyDaw_Offline_{plat}.zip"
+              with zipfile.ZipFile(payload_zip, "w") as zout:
+                  zout.write(plugin_path, f"UserPlugins/{dst_plugin}", compress_type=zipfile.ZIP_DEFLATED)
+                  zout.write(config_path, f"Data/MyDaw/{cfg_zip}", compress_type=zipfile.ZIP_STORED)
+
+              out_file = work / out_name
+              subprocess.run(
+                  [
+                      sys.executable,
+                      "/tmp/mydaw-stubs/stamp_payload.py",
+                      "--stub",
+                      stub_path,
+                      "--payload",
+                      str(payload_zip),
+                      "--out",
+                      str(out_file),
+                      "--version",
+                      version,
+                      "--platform",
+                      plat,
+                  ],
+                  check=True,
+              )
+
+              # Verify macOS .app signature inside the output .app.zip
+              if out_name.endswith(".app.zip"):
+                  verify_dir = Path(f"/tmp/mydaw-verify-{plat}")
+                  subprocess.run(["rm", "-rf", str(verify_dir)], check=True)
+                  verify_dir.mkdir(parents=True, exist_ok=True)
+                  subprocess.run(["ditto", "-x", "-k", str(out_file), str(verify_dir)], check=True)
+                  apps = [p for p in verify_dir.iterdir() if p.is_dir() and p.suffix == ".app"]
+                  assert apps, f"No .app found after unpacking {out_file}"
+                  subprocess.run(["codesign", "--verify", "--deep", "--strict", str(apps[0])], check=True)
+                  assert (apps[0] / "Contents" / "Resources" / "payload.zip").is_file(), "Missing embedded payload.zip"
+                  print(f"Verified macOS signature + payload for {out_name}")
+
+              h = hashlib.sha256(out_file.read_bytes()).hexdigest()
+              sz = out_file.stat().st_size
+              files_meta[out_name] = {
+                  "platform": plat,
+                  "size": sz,
+                  "sha256": h,
+                  "plugin_source": src_plugin,
+                  "config_source": cfg_zip,
+              }
+              sha_lines.append(f"{h}  {out_name}")
+
+          meta = {
+              "schema_version": 1,
+              "channel": channel,
+              "version": version,
+              "stub_tag": stub_tag,
+              "source_commit": os.environ.get("GITHUB_SHA", ""),
+              "built_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "files": files_meta,
+          }
+          (work / "offline-manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+          (work / "SHA256SUMS.txt").write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
+          (work / "README.md").write_text(
+              f"# MyDaw Offline Installers ({channel} {version})\n\n"
+              f"Single-commit rolling branch containing pre-stamped cross-platform offline installers.\n\n"
+              f"- `MyDaw_Offline_Setup_win64.exe`\n"
+              f"- `MyDaw_Offline_Setup_macos_arm64.app.zip`\n"
+              f"- `MyDaw_Offline_Setup_macos_x64.app.zip`\n",
+              encoding="utf-8",
+          )
+          PY
+          ls -lh /tmp/mydaw-offline-out
+
+      - name: Force-push single orphan commit to offline branch
+        env:
+          CHANNEL: ${{ inputs.channel || 'prod' }}
+        run: |
+          set -euo pipefail
+          TARGET_BRANCH="offline"
+          if [ "$CHANNEL" = "beta" ]; then
+            TARGET_BRANCH="offline-beta"
+          fi
+          VERSION=$(python3 -c 'import json; print(json.load(open("/tmp/mydaw-offline-out/offline-manifest.json"))["version"])')
+          ORIGIN_URL=$(git remote get-url origin)
+          EXTRA_HDR=$(git config --get http.https://github.com/.extraheader || true)
+
+          cd /tmp/mydaw-offline-out
+          git init -b "$TARGET_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "$ORIGIN_URL"
+          git add -A
+          git commit -m "offline(${CHANNEL}): stamp installers for ${VERSION}"
+
+          if [ -n "$EXTRA_HDR" ]; then
+            git -c "http.https://github.com/.extraheader=${EXTRA_HDR}" push --force origin "$TARGET_BRANCH"
+          else
+            git push --force origin "$TARGET_BRANCH"
+          fi
+          echo "Published single-commit branch '${TARGET_BRANCH}' for MyDaw ${VERSION}"
