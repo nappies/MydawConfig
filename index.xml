@@ -17,14 +17,14 @@
       </metadata>
 
       <!-- Старая версия -->
-      <version name="2.500" author="SineForge" time="03-11-2025">
+      <version name="2.500" author="SineForge" time="2025-11-03T00:00:00Z">
          <source platform="win64" file="reaper_MyDaw_x64.dll">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_x64.dll</source>
          <source platform="darwin64" file="reaper_MyDaw_x64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_x64.dylib</source>
          <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_arm64.dylib</source>
       </version>
 
       <!-- Новая версия -->
-      <version name="2.510" author="SineForge" time="15-01-2026">
+      <version name="2.510" author="SineForge" time="2026-01-15T11:18:37Z">
         <changelog><![CDATA[# ALS Import Update vst3 preset chunk read
 # Mouse modifiers, Fix for relative stretch editing in GodMode.
 + Code cleanup and minor changes.]]></changelog>
@@ -34,7 +34,7 @@
       </version>
 
       <!-- Версия 2.520 — исправлен путь установки скрипта -->
-      <version name="2.520" author="SineForge" time="19-03-2026">
+      <version name="2.520" author="SineForge" time="2026-03-19T22:50:00Z">
         <changelog>
           <![CDATA[+ Loop points can be edited using the Mouse
           + ALS Import: Trial version now opens plugins and presets

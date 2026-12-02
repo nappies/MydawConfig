@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-30T15:49:56Z",
+  "prod": {
+    "version": "2.520",
+    "promoted_from_tag": "legacy-promote-c82295c",
+    "commit": "c82295c",
+    "published_at": "2026-06-28T12:26:20Z",
+    "files": {
+      "reaper_MyDaw_x64.dll": {
+        "size": 4579840,
+        "sha256": "b19b5d6df360c0560b4c16f1f07fe4c0e11136a4f2b45367d689b441092badcb"
+      },
+      "reaper_MyDaw_x64.dylib": {
+        "size": 3456920,
+        "sha256": "28db472d93835d183f852bc028385781a65f227e51c480c8f34ee51871db7485"
+      },
+      "reaper_MyDaw_arm64.dylib": {
+        "size": 3308120,
+        "sha256": "046ad60f34fd93a2c682402de76281ddbfdbe9381601c3353aa9251dabe90eca"
+      },
+      "MyDaw-Windows-x64.exe": {
+        "size": 41710675,
+        "sha256": "cf69f3e34a9d465e943ffddd83143cd959a5b4d52b3eec92793eb3a076db64ba"
+      },
+      "MyDaw-Macos-Arm64.zip": {
+        "size": 23453638,
+        "sha256": "906b6b9551a6dd504d86136f17fcc7b34c271deef69983b4baee39d4dd5f28a2"
+      },
+      "MyDaw-Macos-x86_64.zip": {
+        "size": 19500222,
+        "sha256": "ec006cc714bcd223cc49b7435f365c8a6768a74b8c9dcd6c897ab9a1ea4df7dd"
+      }
+    }
+  },
+  "beta": {
+    "version": "0.42-beta.1",
+    "tag": "0.42",
+    "commit": "ecbead4",
+    "run_id": "",
+    "published_at": "2026-09-03T13:49:43Z",
+    "files": {
+      "reaper_MyDaw_x64_beta.dll": {
+        "size": 5181952,
+        "sha256": "602c8df522f745fbed71ba5a761ebe14d9953107338b53cf8e9296167ec20608"
+      },
+      "reaper_MyDaw_x64_beta.dylib": {
+        "size": 4428736,
+        "sha256": "fd25da8e2ebf8ff09271bb0757862f6799c96b3d68904fb6b4f139e1ea0f8a7d"
+      },
+      "reaper_MyDaw_arm64_beta.dylib": {
+        "size": 4146408,
+        "sha256": "2c76c62c4707a4530b1cac7a53de9357f194be191552ec208ad06f101da8ea77"
+      },
+      "MyDaw-Windows-x64_beta.exe": {
+        "size": 41893883,
+        "sha256": "3b71077db23b17e6827864d673f7645bfdd8812e1a173e3a3cf15cba70cc6a99"
+      },
+      "MyDaw-Macos-Arm64_beta.zip": {
+        "size": 23430358,
+        "sha256": "f0c70ba61a2e1bbbb2dc5b3b3cad56e2f6e0d84fcd80d12cc8dc439f2dc8a096"
+      },
+      "MyDaw-Macos-x86_64_beta.zip": {
+        "size": 19712602,
+        "sha256": "287fdf8f22ed66f8efd065e06c5b54e7eb1ec523b68597e52827df3b6c5476ab"
+      }
+    }
+  },
+  "old": {
+    "version": "2.510",
+    "demoted_at": "2026-06-28T12:26:20Z",
+    "files": {
+      "reaper_MyDaw_x64_old.dll": {
+        "size": 4566016,
+        "sha256": "d8bd801bf4cccb78112d49c7b18b6b2c0a65dda1d8723a1028a5dfe6e08464a8"
+      },
+      "reaper_MyDaw_x64_old.dylib": {
+        "size": 3438808,
+        "sha256": "84fd45265813533db6cca65beab16d06213c62372ae090de0370a33523298bac"
+      },
+      "reaper_MyDaw_arm64_old.dylib": {
+        "size": 3289768,
+        "sha256": "a15d61028cba4c9d898ec0db434da90baf42eef6ee465244711350bc69f2085c"
+      },
+      "MyDaw-Windows-x64_old.exe": {
+        "size": 41706857,
+        "sha256": "4179e722259fd4676838c86a22fe7e8d8140e7a1a5b885f7e7c5a2d04111cbfe"
+      },
+      "MyDaw-Macos-Arm64_old.zip": {
+        "size": 23448532,
+        "sha256": "291a11d4ba47127bb803748cb73c920ce16475e71698c4e1982ef39546a1bfce"
+      },
+      "MyDaw-Macos-x86_64_old.zip": {
+        "size": 19493089,
+        "sha256": "4ea33d337c36151d5fa8ccfb59fb177b2ea4cc2605d314ad203f58182287e23c"
+      }
+    }
+  }
+}
