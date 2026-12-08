@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "status": "pending_ci_build",
+  "ffmpeg_version": "8.1.4",
+  "release_tag": "ffmpeg-build-8.1.4",
+  "built_at": null,
+  "license": "GPL-2.0-or-later",
+  "nonfree": false,
+  "features": {
+    "libx264": true,
+    "libx265": false,
+    "libwebp": true,
+    "zlib": true
+  },
+  "corresponding_source_release_url": "https://github.com/nappies/MydawConfig/releases/tag/ffmpeg-build-8.1.4",
+  "corresponding_sources": {
+    "ffmpeg": {
+      "version": "8.1.4",
+      "filename": "ffmpeg-8.1.4.tar.xz",
+      "size": null,
+      "sha256": null,
+      "license": "GPL-2.0-or-later",
+      "upstream_url": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/ffmpeg-8.1.4.tar.xz"
+    },
+    "zlib": {
+      "version": "1.3.1",
+      "filename": "zlib-1.3.1.tar.xz",
+      "size": null,
+      "sha256": null,
+      "license": "Zlib",
+      "upstream_url": "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.xz",
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/zlib-1.3.1.tar.xz"
+    },
+    "x264": {
+      "version": "stable-b35605ace3dd",
+      "filename": "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+      "size": null,
+      "sha256": null,
+      "license": "GPL-2.0-or-later",
+      "upstream_url": "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2"
+    },
+    "libwebp": {
+      "version": "1.6.0",
+      "filename": "libwebp-1.6.0.tar.gz",
+      "size": null,
+      "sha256": null,
+      "license": "BSD-3-Clause",
+      "upstream_url": "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz",
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/libwebp-1.6.0.tar.gz"
+    }
+  },
+  "platforms": {
+    "win64": {
+      "os": "windows",
+      "arch": "x86_64",
+      "filename": "forge-ffmpeg-win64.zip",
+      "size": null,
+      "sha256": null,
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-win64.zip",
+      "raw_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-win64.zip",
+      "primary_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-win64.zip",
+      "fallback_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-win64.zip",
+      "ffmpeg_path": "bin/ffmpeg.exe",
+      "ffprobe_path": "bin/ffprobe.exe"
+    },
+    "macos-arm64": {
+      "os": "macos",
+      "arch": "arm64",
+      "filename": "forge-ffmpeg-macos-arm64.zip",
+      "size": null,
+      "sha256": null,
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-macos-arm64.zip",
+      "raw_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-macos-arm64.zip",
+      "primary_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-macos-arm64.zip",
+      "fallback_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-macos-arm64.zip",
+      "ffmpeg_path": "bin/ffmpeg",
+      "ffprobe_path": "bin/ffprobe"
+    },
+    "macos-x64": {
+      "os": "macos",
+      "arch": "x86_64",
+      "filename": "forge-ffmpeg-macos-x64.zip",
+      "size": null,
+      "sha256": null,
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-macos-x64.zip",
+      "raw_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-macos-x64.zip",
+      "primary_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-macos-x64.zip",
+      "fallback_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-macos-x64.zip",
+      "ffmpeg_path": "bin/ffmpeg",
+      "ffprobe_path": "bin/ffprobe"
+    },
+    "linux-x64": {
+      "os": "linux",
+      "arch": "x86_64",
+      "filename": "forge-ffmpeg-linux-x64.zip",
+      "size": null,
+      "sha256": null,
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-linux-x64.zip",
+      "raw_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-linux-x64.zip",
+      "primary_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-linux-x64.zip",
+      "fallback_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-linux-x64.zip",
+      "ffmpeg_path": "bin/ffmpeg",
+      "ffprobe_path": "bin/ffprobe"
+    },
+    "linux-arm64": {
+      "os": "linux",
+      "arch": "arm64",
+      "filename": "forge-ffmpeg-linux-arm64.zip",
+      "size": null,
+      "sha256": null,
+      "release_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-linux-arm64.zip",
+      "raw_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-linux-arm64.zip",
+      "primary_url": "https://raw.githubusercontent.com/nappies/MydawConfig/master/ffmpeg/forge-ffmpeg-linux-arm64.zip",
+      "fallback_url": "https://github.com/nappies/MydawConfig/releases/download/ffmpeg-build-8.1.4/forge-ffmpeg-linux-arm64.zip",
+      "ffmpeg_path": "bin/ffmpeg",
+      "ffprobe_path": "bin/ffprobe"
+    }
+  }
+}
