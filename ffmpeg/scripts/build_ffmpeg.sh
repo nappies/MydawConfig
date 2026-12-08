@@ -246,7 +246,7 @@ if [ "${INCLUDE_X264}" = "1" ]; then
     --enable-pic \
     --extra-cflags="${TARGET_CFLAGS}" \
     --extra-ldflags="${TARGET_LDFLAGS}" \
-    "${X264_EXTRA_FLAGS[@]}"
+    ${X264_EXTRA_FLAGS[@]+"${X264_EXTRA_FLAGS[@]}"}
   make -j"${NPROC}"
   make install-lib-static
   popd >/dev/null

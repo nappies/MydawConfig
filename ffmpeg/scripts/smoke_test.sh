@@ -49,14 +49,14 @@ trap 'rm -rf "${TMP_TEST}"' EXIT
 echo "=== [1/10] Version & strict nonfree check ==="
 FF_VER="$("${FFMPEG}" -version)"
 FP_VER="$("${FFPROBE}" -version)"
-echo "${FF_VER}" | head -n 3
-echo "${FP_VER}" | head -n 3
+head -n 3 <<< "${FF_VER}"
+head -n 3 <<< "${FP_VER}"
 
-if echo "${FF_VER}" | grep -qi -- "--enable-nonfree"; then
+if grep -qi -- "--enable-nonfree" <<< "${FF_VER}"; then
   echo "FAIL: ffmpeg contains --enable-nonfree!" >&2
   exit 1
 fi
-if echo "${FP_VER}" | grep -qi -- "--enable-nonfree"; then
+if grep -qi -- "--enable-nonfree" <<< "${FP_VER}"; then
   echo "FAIL: ffprobe contains --enable-nonfree!" >&2
   exit 1
 fi
@@ -70,19 +70,19 @@ echo "=== [3/10] FLAC lossless re-framing (-frame_size 4608) + ffprobe JSON ==="
 "${FFMPEG}" -hide_banner -y -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
   -t 0.5 -acodec flac -frame_size 4608 "${TMP_TEST}/test.flac"
 PROBE_JSON="$("${FFPROBE}" -v error -print_format json -show_format -show_streams "${TMP_TEST}/test.flac")"
-echo "${PROBE_JSON}" | grep -q '"codec_name": "flac"'
+grep -q '"codec_name": "flac"' <<< "${PROBE_JSON}"
 echo "PASS: FLAC -frame_size 4608 + ffprobe JSON verified."
 
 echo "=== [4/10] silencedetect filter ==="
 SILENCE_OUT="$("${FFMPEG}" -hide_banner -i "${TMP_TEST}/test.flac" \
   -filter:a "silencedetect=n=-30dB:d=0.1" -f null - 2>&1)"
-echo "${SILENCE_OUT}" | grep -q "silence_start:"
+grep -q "silence_start:" <<< "${SILENCE_OUT}"
 echo "PASS: silencedetect verified."
 
 echo "=== [5/10] blackdetect filter ==="
 BLACK_OUT="$("${FFMPEG}" -hide_banner -f lavfi -i "nullsrc=s=64x64:d=0.5" \
   -filter:v "blackdetect=d=0.1:pic_th=0.98:pix_th=0.10" -f null - 2>&1)"
-echo "${BLACK_OUT}" | grep -q "black_start:"
+grep -q "black_start:" <<< "${BLACK_OUT}"
 echo "PASS: blackdetect verified."
 
 echo "=== [6/10] select + metadata scene detection filter ==="
@@ -109,7 +109,8 @@ if [ "${INCLUDE_X264}" = "1" ]; then
   printf "file 'file:%s'\nfile 'file:%s'\n" "${SEG1_PATH}" "${SEG2_PATH}" | \
     "${FFMPEG}" -hide_banner -y -f concat -safe 0 -protocol_whitelist file,pipe,fd -i - \
       -c copy -movflags +faststart "${TMP_TEST}/merged.mp4"
-  "${FFPROBE}" -v error -print_format json -show_streams "${TMP_TEST}/merged.mp4" | grep -q '"codec_name": "h264"'
+  MERGED_JSON="$("${FFPROBE}" -v error -print_format json -show_streams "${TMP_TEST}/merged.mp4")"
+  grep -q '"codec_name": "h264"' <<< "${MERGED_JSON}"
 
   # decimateKeyframes BSF: noise + setts
   "${FFMPEG}" -hide_banner -y -i "${TMP_TEST}/merged.mp4" -map v:0 -c copy \
@@ -147,7 +148,8 @@ if [ "${INCLUDE_X265}" = "1" ]; then
   echo "=== [9/10] Optional libx265 HEVC Smart Cut check ==="
   "${FFMPEG}" -hide_banner -y -f lavfi -i "nullsrc=s=128x72:r=25:d=0.2" \
     -vf "format=yuv420p" -c:v libx265 -preset ultrafast -crf 28 "${TMP_TEST}/hevc.mp4"
-  "${FFPROBE}" -v error -print_format json -show_streams "${TMP_TEST}/hevc.mp4" | grep -q '"codec_name": "hevc"'
+  HEVC_JSON="$("${FFPROBE}" -v error -print_format json -show_streams "${TMP_TEST}/hevc.mp4")"
+  grep -q '"codec_name": "hevc"' <<< "${HEVC_JSON}"
   echo "PASS: libx265 verified."
 else
   echo "=== [9/10] Skipping libx265 test (INCLUDE_X265=0) ==="
@@ -193,7 +195,8 @@ case "${TARGET}" in
       # Verify architecture matches target
       EXPECTED_ARCH="arm64"
       [ "${TARGET}" = "macos-x64" ] && EXPECTED_ARCH="x86_64"
-      lipo -archs "${bin}" | grep -qw "${EXPECTED_ARCH}"
+      ARCHS="$(lipo -archs "${bin}")"
+      grep -qw "${EXPECTED_ARCH}" <<< "${ARCHS}"
     done
     ;;
   linux-*)
@@ -202,11 +205,11 @@ case "${TARGET}" in
       LDD_OUT="$(ldd "${bin}" 2>&1 || true)"
       echo "${LDD_OUT}"
       # Static musl binaries report "Not a valid dynamic program" / "not a dynamic executable" / "statically linked"
-      if echo "${LDD_OUT}" | grep -qiE "not a dynamic executable|statically linked|Not a valid dynamic program"; then
+      if grep -qiE "not a dynamic executable|statically linked|Not a valid dynamic program" <<< "${LDD_OUT}"; then
         echo "  -> Fully statically linked binary!"
       else
         # Fallback if built on glibc: ensure only core OS libs
-        if echo "${LDD_OUT}" | grep -vE '(linux-vdso|libc\.so|libm\.so|libpthread\.so|libdl\.so|librt\.so|ld-linux|libgcc_s\.so)' | grep -q '=>'; then
+        if grep -vE '(linux-vdso|libc\.so|libm\.so|libpthread\.so|libdl\.so|librt\.so|ld-linux|libgcc_s\.so)' <<< "${LDD_OUT}" | grep '=>' >/dev/null; then
           echo "FAIL: Disallowed shared library dependency on Linux!" >&2
           exit 1
         fi
