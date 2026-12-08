@@ -45,7 +45,7 @@ permissions:
 
 jobs:
   stamp-and-publish:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Checkout MydawConfig (master)
         uses: actions/checkout@v4
