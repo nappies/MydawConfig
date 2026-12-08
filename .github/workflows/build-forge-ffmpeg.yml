@@ -1,0 +1,437 @@
+name: Build Compact Forge Lossless FFmpeg
+
+# Reproducible cross-platform builder for Forge Lossless FFmpeg (5 targets).
+# - Strictly WITHOUT --enable-nonfree (verified by smoke tests on every platform).
+# - Produces minimal, self-contained static ffmpeg + ffprobe ZIP packages.
+# - Publishes exact Corresponding Source tarballs to GitHub Release ffmpeg-build-<version>
+#   for full GPLv2 / LGPLv2.1 license compliance.
+# - Updates ffmpeg/manifest.json and (optionally) commits compact ZIPs to ffmpeg/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'GitHub Release tag (leave empty for auto ffmpeg-build-<FFMPEG_VERSION>)'
+        required: false
+        default: ''
+        type: string
+      include_x265:
+        description: 'Include optional libx265 HEVC encoder (adds ~4-6 MiB zipped per platform)'
+        required: false
+        default: false
+        type: boolean
+      include_webp:
+        description: 'Include libwebp encoder for WebP frame capture (~0.35 MiB zipped)'
+        required: false
+        default: true
+        type: boolean
+      commit_binaries_to_repo:
+        description: 'Commit the 5 compact forge-ffmpeg-*.zip archives into ffmpeg/ on master'
+        required: false
+        default: true
+        type: boolean
+      max_zip_mb:
+        description: 'Hard size guard per ZIP archive in MiB (fail if exceeded)'
+        required: false
+        default: '20'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-sources:
+    name: Fetch Corresponding Source Tarballs
+    runs-on: ubuntu-24.04
+    outputs:
+      ffmpeg_version: ${{ steps.meta.outputs.ffmpeg_version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      include_x265: ${{ steps.meta.outputs.include_x265 }}
+      include_webp: ${{ steps.meta.outputs.include_webp }}
+    steps:
+      - name: Checkout MydawConfig
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download pinned upstream source tarballs once
+        id: meta
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INCLUDE_X265: ${{ inputs.include_x265 && '1' || '0' }}
+          INCLUDE_WEBP: ${{ inputs.include_webp && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          source ffmpeg/versions.env
+          RELEASE_TAG="${INPUT_RELEASE_TAG:-ffmpeg-build-${FFMPEG_VERSION}}"
+
+          mkdir -p build-sources
+          fetch() {
+            local url="$1"
+            local file="$2"
+            echo "Downloading ${file} from ${url}"
+            curl -fsSL --retry 3 --retry-delay 3 -o "build-sources/${file}" "${url}"
+          }
+
+          fetch "${FFMPEG_URL}" "${FFMPEG_TARBALL}"
+          fetch "${ZLIB_URL}" "${ZLIB_TARBALL}"
+          fetch "${X264_URL}" "${X264_TARBALL}"
+          if [ "${INCLUDE_WEBP}" = "1" ]; then
+            fetch "${LIBWEBP_URL}" "${LIBWEBP_TARBALL}"
+          fi
+          if [ "${INCLUDE_X265}" = "1" ]; then
+            fetch "${X265_URL}" "${X265_TARBALL}"
+          fi
+
+          (cd build-sources && sha256sum * > SOURCES_SHA256SUMS.txt)
+          cat build-sources/SOURCES_SHA256SUMS.txt
+          ls -lh build-sources
+
+          {
+            echo "ffmpeg_version=${FFMPEG_VERSION}"
+            echo "release_tag=${RELEASE_TAG}"
+            echo "include_x265=${INCLUDE_X265}"
+            echo "include_webp=${INCLUDE_WEBP}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload Corresponding Source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-ffmpeg-sources
+          path: build-sources/*
+          retention-days: 7
+
+  build-win64:
+    name: Build Windows x64
+    needs: fetch-sources
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout MydawConfig
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download Corresponding Sources
+        uses: actions/download-artifact@v4
+        with:
+          name: forge-ffmpeg-sources
+          path: build-sources
+
+      - name: Setup MSYS2 UCRT64 toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-python
+            make
+            diffutils
+            perl
+            tar
+            xz
+            bzip2
+            gzip
+
+      - name: Build, smoke-test, and package win64
+        env:
+          INCLUDE_X264: '1'
+          INCLUDE_X265: ${{ needs.fetch-sources.outputs.include_x265 }}
+          INCLUDE_WEBP: ${{ needs.fetch-sources.outputs.include_webp }}
+          INCLUDE_ZLIB: '1'
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+          MAX_ZIP_MB: ${{ inputs.max_zip_mb }}
+        run: |
+          set -euo pipefail
+          export SOURCES_DIR="$(pwd)/build-sources"
+          export WORK_DIR="$(pwd)/build-work/win64"
+          export OUT_DIR="$(pwd)/dist/win64"
+          bash ffmpeg/scripts/build_ffmpeg.sh win64
+          bash ffmpeg/scripts/smoke_test.sh win64 "${OUT_DIR}"
+          python3 ffmpeg/scripts/package_release.py \
+            --target win64 \
+            --dist-dir "${OUT_DIR}" \
+            --out-zip "out/forge-ffmpeg-win64.zip" \
+            --max-mb "${MAX_ZIP_MB}"
+          cp -f "${OUT_DIR}/BUILD_INFO.txt" "out/BUILD_INFO-win64.txt"
+
+      - name: Upload win64 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-ffmpeg-win64
+          path: out/*
+          retention-days: 7
+
+  build-macos:
+    name: Build ${{ matrix.target }}
+    needs: fetch-sources
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            runner: macos-15
+          - target: macos-x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout MydawConfig
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download Corresponding Sources
+        uses: actions/download-artifact@v4
+        with:
+          name: forge-ffmpeg-sources
+          path: build-sources
+
+      - name: Install build-time tools (nasm, cmake, pkg-config)
+        run: |
+          set -euo pipefail
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install nasm cmake pkg-config
+
+      - name: Build, smoke-test, and package ${{ matrix.target }}
+        env:
+          TARGET: ${{ matrix.target }}
+          INCLUDE_X264: '1'
+          INCLUDE_X265: ${{ needs.fetch-sources.outputs.include_x265 }}
+          INCLUDE_WEBP: ${{ needs.fetch-sources.outputs.include_webp }}
+          INCLUDE_ZLIB: '1'
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+          MAX_ZIP_MB: ${{ inputs.max_zip_mb }}
+        run: |
+          set -euo pipefail
+          export SOURCES_DIR="$(pwd)/build-sources"
+          export WORK_DIR="$(pwd)/build-work/${TARGET}"
+          export OUT_DIR="$(pwd)/dist/${TARGET}"
+          bash ffmpeg/scripts/build_ffmpeg.sh "${TARGET}"
+          bash ffmpeg/scripts/smoke_test.sh "${TARGET}" "${OUT_DIR}"
+          python3 ffmpeg/scripts/package_release.py \
+            --target "${TARGET}" \
+            --dist-dir "${OUT_DIR}" \
+            --out-zip "out/forge-ffmpeg-${TARGET}.zip" \
+            --max-mb "${MAX_ZIP_MB}"
+          cp -f "${OUT_DIR}/BUILD_INFO.txt" "out/BUILD_INFO-${TARGET}.txt"
+
+      - name: Upload ${{ matrix.target }} package
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-ffmpeg-${{ matrix.target }}
+          path: out/*
+          retention-days: 7
+
+  build-linux:
+    name: Build ${{ matrix.target }} (Static musl)
+    needs: fetch-sources
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout MydawConfig
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download Corresponding Sources
+        uses: actions/download-artifact@v4
+        with:
+          name: forge-ffmpeg-sources
+          path: build-sources
+
+      - name: Build static musl binaries inside Alpine 3.20 container
+        env:
+          TARGET: ${{ matrix.target }}
+          INCLUDE_X264: '1'
+          INCLUDE_X265: ${{ needs.fetch-sources.outputs.include_x265 }}
+          INCLUDE_WEBP: ${{ needs.fetch-sources.outputs.include_webp }}
+          INCLUDE_ZLIB: '1'
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e TARGET="${TARGET}" \
+            -e INCLUDE_X264="${INCLUDE_X264}" \
+            -e INCLUDE_X265="${INCLUDE_X265}" \
+            -e INCLUDE_WEBP="${INCLUDE_WEBP}" \
+            -e INCLUDE_ZLIB="${INCLUDE_ZLIB}" \
+            -e RELEASE_TAG="${RELEASE_TAG}" \
+            -e SOURCES_DIR="/work/build-sources" \
+            -e WORK_DIR="/work/build-work/${TARGET}" \
+            -e OUT_DIR="/work/dist/${TARGET}" \
+            alpine:3.20 \
+            sh -ec '
+              apk add --no-cache \
+                bash curl tar xz bzip2 gzip python3 perl make cmake \
+                gcc g++ musl-dev pkgconf binutils coreutils file
+              if [ "$(uname -m)" = "x86_64" ]; then
+                apk add --no-cache nasm yasm
+              fi
+              bash ffmpeg/scripts/build_ffmpeg.sh "${TARGET}"
+              bash ffmpeg/scripts/smoke_test.sh "${TARGET}" "${OUT_DIR}"
+            '
+
+      - name: Cross-distro smoke-test on Ubuntu host & package ${{ matrix.target }}
+        env:
+          TARGET: ${{ matrix.target }}
+          INCLUDE_X264: '1'
+          INCLUDE_X265: ${{ needs.fetch-sources.outputs.include_x265 }}
+          INCLUDE_WEBP: ${{ needs.fetch-sources.outputs.include_webp }}
+          INCLUDE_ZLIB: '1'
+          MAX_ZIP_MB: ${{ inputs.max_zip_mb }}
+        run: |
+          set -euo pipefail
+          # Re-run full smoke test natively on Ubuntu glibc host to prove distro-independent portability
+          bash ffmpeg/scripts/smoke_test.sh "${TARGET}" "dist/${TARGET}"
+          python3 ffmpeg/scripts/package_release.py \
+            --target "${TARGET}" \
+            --dist-dir "dist/${TARGET}" \
+            --out-zip "out/forge-ffmpeg-${TARGET}.zip" \
+            --max-mb "${MAX_ZIP_MB}"
+          cp -f "dist/${TARGET}/BUILD_INFO.txt" "out/BUILD_INFO-${TARGET}.txt"
+
+      - name: Upload ${{ matrix.target }} package
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-ffmpeg-${{ matrix.target }}
+          path: out/*
+          retention-days: 7
+
+  publish:
+    name: Publish Manifest, Release & Corresponding Sources
+    needs: [fetch-sources, build-win64, build-macos, build-linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout MydawConfig (master)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download all platform packages & Corresponding Sources
+        run: |
+          mkdir -p staging/zips staging/sources staging/info
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: forge-ffmpeg-*
+          path: staging/raw
+
+      - name: Organize artifacts & generate manifest.json
+        env:
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+          INCLUDE_X265: ${{ needs.fetch-sources.outputs.include_x265 }}
+          INCLUDE_WEBP: ${{ needs.fetch-sources.outputs.include_webp }}
+          COMMIT_BINARIES: ${{ inputs.commit_binaries_to_repo && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          mv staging/raw/forge-ffmpeg-sources/* staging/sources/
+          for t in win64 macos-arm64 macos-x64 linux-x64 linux-arm64; do
+            mv "staging/raw/forge-ffmpeg-${t}/forge-ffmpeg-${t}.zip" staging/zips/
+            mv "staging/raw/forge-ffmpeg-${t}/BUILD_INFO-${t}.txt" staging/info/
+          done
+
+          python3 ffmpeg/scripts/generate_manifest.py \
+            --versions-env ffmpeg/versions.env \
+            --zips-dir staging/zips \
+            --sources-dir staging/sources \
+            --release-tag "${RELEASE_TAG}" \
+            --include-x264 1 \
+            --include-x265 "${INCLUDE_X265}" \
+            --include-webp "${INCLUDE_WEBP}" \
+            --include-zlib 1 \
+            --commit-binaries "${COMMIT_BINARIES}" \
+            --out-manifest ffmpeg/manifest.json \
+            --out-sha256 staging/zips/SHA256SUMS.txt
+
+          echo "### Forge Lossless FFmpeg Build (${RELEASE_TAG})" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Platform | Archive | Size (MiB) | SHA256 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | ---: | --- |" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("ffmpeg/manifest.json", encoding="utf-8"))
+          for k, v in m["platforms"].items():
+              mb = v["size"] / (1024 * 1024)
+              print(f"| `{k}` | `{v['filename']}` | {mb:.2f} | `{v['sha256']}` |")
+          PY
+
+      - name: Publish GitHub Release (Binaries + Corresponding Source Tarballs)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+          FFMPEG_VERSION: ${{ needs.fetch-sources.outputs.ffmpeg_version }}
+        run: |
+          set -euo pipefail
+          cat > staging/release_notes.md <<EOF
+          ## Forge Lossless Compact FFmpeg (${FFMPEG_VERSION})
+
+          Self-contained, static \`ffmpeg\` + \`ffprobe\` builds tailored for **Forge Lossless**, compiled with \`--disable-everything --enable-small\` and **strictly without \`--enable-nonfree\`**.
+
+          ### Corresponding Source (GPLv2 / LGPLv2.1 Compliance)
+          Exact upstream source tarballs used to compile all 5 platform binaries are attached directly to this release (\`ffmpeg-*.tar.xz\`, \`x264-*.tar.bz2\`, \`libwebp-*.tar.gz\`, \`zlib-*.tar.xz\`, plus \`SOURCES_SHA256SUMS.txt\`).
+
+          ### Checksums
+          \`\`\`
+          $(cat staging/zips/SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+          ASSETS=(
+            staging/zips/forge-ffmpeg-*.zip
+            staging/zips/SHA256SUMS.txt
+            ffmpeg/manifest.json
+            staging/sources/*
+          )
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" \
+              --title "Forge Lossless FFmpeg ${FFMPEG_VERSION} (${RELEASE_TAG})" \
+              --notes-file staging/release_notes.md
+            gh release upload "${RELEASE_TAG}" "${ASSETS[@]}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "${ASSETS[@]}" \
+              --title "Forge Lossless FFmpeg ${FFMPEG_VERSION} (${RELEASE_TAG})" \
+              --notes-file staging/release_notes.md
+          fi
+
+      - name: Commit compact ZIPs & manifest.json to ffmpeg/ on master
+        env:
+          RELEASE_TAG: ${{ needs.fetch-sources.outputs.release_tag }}
+          COMMIT_BINARIES: ${{ inputs.commit_binaries_to_repo && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          if [ "${COMMIT_BINARIES}" = "1" ]; then
+            cp -f staging/zips/forge-ffmpeg-*.zip ffmpeg/
+          fi
+          cp -f staging/zips/SHA256SUMS.txt ffmpeg/SHA256SUMS.txt
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ffmpeg/manifest.json ffmpeg/SHA256SUMS.txt
+          if [ "${COMMIT_BINARIES}" = "1" ]; then
+            git add ffmpeg/forge-ffmpeg-*.zip
+          fi
+
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(ffmpeg): publish compact Forge Lossless FFmpeg (${RELEASE_TAG})"
+            git pull --rebase origin master
+            git push origin master
+          fi
