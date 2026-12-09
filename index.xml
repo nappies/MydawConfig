@@ -73,6 +73,13 @@
         <source platform="darwin64" file="reaper_MyDaw_x64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_x64_beta.dylib</source>
         <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_arm64_beta.dylib</source>
       </version>
+
+      <version name="2.600.0-beta.4" author="SineForge" time="2026-12-09T17:58:55Z">
+        <changelog><![CDATA[Beta build from tag 2.600.0-beta.4]]></changelog>
+        <source platform="win64" file="reaper_MyDaw_x64.dll">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_x64_beta.dll</source>
+        <source platform="darwin64" file="reaper_MyDaw_x64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_x64_beta.dylib</source>
+        <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_arm64_beta.dylib</source>
+      </version>
     </reapack>
   </category>
 
