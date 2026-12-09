@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download MyDaw v2.600.0 for REAPER — SineForge</title>
+  <title>Download MyDaw Beta (v2.600.0-beta.2) for REAPER — SineForge</title>
   <style>
     html, body {
       margin: 0;
@@ -72,6 +72,11 @@
     color: #ffb180;
     border-color: rgba(255, 122, 47, 0.35);
     background: rgba(255, 122, 47, 0.12);
+  }
+  #mydaw-installer-card .md-badge-beta {
+    color: #fde7b5;
+    border-color: rgba(245, 185, 66, 0.40);
+    background: rgba(245, 185, 66, 0.12);
   }
   #mydaw-installer-card .md-title {
     margin: 0 0 6px;
@@ -262,15 +267,16 @@
     color: #798396;
   }
 </style>
-<div id="mydaw-installer-card" data-version="2.600.0">
+<div id="mydaw-installer-card" data-version="2.600.0-beta.2" data-channel="beta">
   <div class="md-badges">
-    <span class="md-badge md-badge-accent">MyDaw v2.600.0</span>
+    <span id="mydaw-version-badge" class="md-badge md-badge-accent">MyDaw v2.600.0-beta.2</span>
+    <span class="md-badge md-badge-beta">Beta Channel</span>
     <span class="md-badge">Signed Installer</span>
     <span class="md-badge">Main &amp; Portable REAPER</span>
   </div>
-  <h2 class="md-title">Download MyDaw for REAPER</h2>
+  <h2 class="md-title">Download MyDaw Beta for REAPER</h2>
   <p class="md-subtitle">
-    Installs REAPER, ReaPack, the MyDaw extension, themes, keymaps, scripts, and fonts in one guided step.
+    Pre-release testing build: installs REAPER, ReaPack, the latest MyDaw Beta extension, themes, keymaps, scripts, and fonts in one guided step.
   </p>
 
   <div class="md-platforms" role="tablist" aria-label="Select platform">
@@ -290,7 +296,7 @@
 
   <div class="md-actions">
     <button id="mydaw-download-btn" type="button" class="md-btn-primary">
-      Download MyDaw Installer
+      Download MyDaw Beta Installer
     </button>
     <button id="mydaw-copy-recipe-btn" type="button" class="md-btn-secondary">
       Copy recipe
@@ -303,7 +309,7 @@
     <li class="md-step">
       <span class="md-step-num">1</span>
       <div>
-        <strong>Download &amp; run the signed installer.</strong> Clicking Download automatically copies the MyDaw recipe to your clipboard and downloads the signed ReaBoot v1.2.0 installer.
+        <strong>Download &amp; run the signed installer.</strong> Clicking Download automatically copies the MyDaw Beta recipe to your clipboard and downloads the signed ReaBoot v1.2.0 installer.
       </div>
     </li>
     <li class="md-step">
@@ -322,19 +328,19 @@
 
   <div class="md-footer">
     <div>
-      Standalone Offline Installer (no internet required after download):
-      <a id="mydaw-offline-link" href="https://github.com/nappies/MydawConfig/raw/refs/heads/offline/MyDaw_Offline_Setup_win64.exe">MyDaw_Offline_Setup_win64.exe</a>
+      Standalone Offline Installer — Beta (no internet required after download):
+      <a id="mydaw-offline-link" href="https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_win64.exe">MyDaw_Offline_Setup_win64.exe</a>
     </div>
     <details class="md-recipe-details">
-      <summary>Manual recipe JSON (if clipboard access is blocked)</summary>
+      <summary>Manual Beta recipe JSON (if clipboard access is blocked)</summary>
       <pre id="mydaw-recipe-pre">{
-  &quot;name&quot;: &quot;MyDaw&quot;,
-  &quot;sub_title&quot;: &quot;Ableton-inspired workflow extension &amp; configuration for REAPER&quot;,
-  &quot;description&quot;: &quot;Installs REAPER (Main or Portable), ReaPack, the MyDaw extension, and the MyDaw config payload. After clicking &#x27;Start REAPER&#x27;, MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.&quot;,
+  &quot;name&quot;: &quot;MyDaw (Beta)&quot;,
+  &quot;sub_title&quot;: &quot;Pre-release beta channel for MyDaw REAPER extension &amp; configuration&quot;,
+  &quot;description&quot;: &quot;Installs REAPER (Main or Portable), ReaPack, the latest MyDaw pre-release beta extension, and the MyDaw config payload. After clicking &#x27;Start REAPER&#x27;, MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.&quot;,
   &quot;website&quot;: &quot;https://sineforge.art/&quot;,
   &quot;skip_additional_packages&quot;: true,
   &quot;required_packages&quot;: [
-    &quot;https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&amp;v=latest&quot;,
+    &quot;https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&amp;v=latest-pre&quot;,
     &quot;https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&amp;v=latest&quot;
   ]
 }</pre>
@@ -347,7 +353,7 @@
 </div>
 <script>
 (function() {
-  const RECIPE_JSON = "{\n  \"name\": \"MyDaw\",\n  \"sub_title\": \"Ableton-inspired workflow extension & configuration for REAPER\",\n  \"description\": \"Installs REAPER (Main or Portable), ReaPack, the MyDaw extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.\",\n  \"website\": \"https://sineforge.art/\",\n  \"skip_additional_packages\": true,\n  \"required_packages\": [\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest\",\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&v=latest\"\n  ]\n}";
+  const RECIPE_JSON = "{\n  \"name\": \"MyDaw (Beta)\",\n  \"sub_title\": \"Pre-release beta channel for MyDaw REAPER extension & configuration\",\n  \"description\": \"Installs REAPER (Main or Portable), ReaPack, the latest MyDaw pre-release beta extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.\",\n  \"website\": \"https://sineforge.art/\",\n  \"skip_additional_packages\": true,\n  \"required_packages\": [\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest-pre\",\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&v=latest\"\n  ]\n}";
   const PLATFORMS = {
   "win64": {
     "label": "Windows x64",
@@ -355,7 +361,7 @@
     "reabootAsset": "ReaBoot-windows-x64.exe",
     "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-windows-x64.exe",
     "offlineFile": "MyDaw_Offline_Setup_win64.exe",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline/MyDaw_Offline_Setup_win64.exe"
+    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_win64.exe"
   },
   "macos_arm64": {
     "label": "macOS Apple Silicon (M1-M4)",
@@ -363,7 +369,7 @@
     "reabootAsset": "ReaBoot-macos-arm64.zip",
     "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-arm64.zip",
     "offlineFile": "MyDaw_Offline_Setup_macos_arm64.app.zip",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline/MyDaw_Offline_Setup_macos_arm64.app.zip"
+    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_arm64.app.zip"
   },
   "macos_x64": {
     "label": "macOS Intel (x64)",
@@ -371,7 +377,7 @@
     "reabootAsset": "ReaBoot-macos-x86_64.zip",
     "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-x86_64.zip",
     "offlineFile": "MyDaw_Offline_Setup_macos_x64.app.zip",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline/MyDaw_Offline_Setup_macos_x64.app.zip"
+    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_x64.app.zip"
   }
 };
 
@@ -464,7 +470,7 @@
       }
     });
     if (downloadBtn) {
-      downloadBtn.textContent = "Download MyDaw (" + cfg.shortLabel + ")";
+      downloadBtn.textContent = "Download MyDaw Beta (" + cfg.shortLabel + ")";
     }
     if (offlineLink) {
       offlineLink.href = cfg.offlineUrl;
@@ -477,6 +483,20 @@
   selectedPlatform = initDet.selected;
   macArchUncertain = initDet.uncertainMac;
   render();
+
+  if (typeof fetch === "function") {
+    fetch("release-manifest.json", { cache: "no-store" })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(mf) {
+        const ver = mf && mf.beta && mf.beta.version;
+        if (!ver) return;
+        const badge = document.getElementById("mydaw-version-badge");
+        if (badge) badge.textContent = "MyDaw v" + ver;
+        card.setAttribute("data-version", ver);
+        document.title = "Download MyDaw Beta (v" + ver + ") for REAPER — SineForge";
+      })
+      .catch(function() {});
+  }
   if (macArchUncertain) {
     setStatus(
       "Your browser hides Mac CPU architecture. Please confirm <strong>macOS Apple Silicon (M1–M4)</strong> vs <strong>macOS Intel</strong> via <strong> → About This Mac</strong> before downloading.",
