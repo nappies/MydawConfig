@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T19:54:13Z",
+  "updated_at": "2026-12-09T12:19:54Z",
   "prod": {
     "version": "2.520",
     "promoted_from_tag": "legacy-promote-c82295c",
@@ -34,19 +34,19 @@
     }
   },
   "beta": {
-    "version": "2.600.0-beta.2",
-    "tag": "2.600.0-beta.2",
+    "version": "2.600.0-beta.3",
+    "tag": "2.600.0-beta.3",
     "commit": "d4bd95fb5c04ba339b798887b486d44b71915d47",
-    "run_id": "48144820360",
-    "published_at": "2026-12-08T19:54:13Z",
+    "run_id": "manual-macos-x64-rebuild",
+    "published_at": "2026-12-09T12:19:54Z",
     "files": {
       "reaper_MyDaw_x64_beta.dll": {
         "size": 9586176,
         "sha256": "903290ffe231f2ca69a8214fcdf6f9d9e31ffc249f5825974e1ffeb308a7477f"
       },
       "reaper_MyDaw_x64_beta.dylib": {
-        "size": 10165728,
-        "sha256": "46b28e9ea572ed132040fc4f2869b0b009b19def95e5206c8a7b3e6032108620"
+        "size": 10259504,
+        "sha256": "05acc50f8524a35dfdd9ca7667d8ca37520c6b20dd201f02abc7ab24fb13681c"
       },
       "reaper_MyDaw_arm64_beta.dylib": {
         "size": 9387896,
