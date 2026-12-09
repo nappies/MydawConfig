@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download MyDaw Beta (v2.600.0-beta.2) for REAPER — SineForge</title>
+  <title>Download MyDaw &amp; Forge Beta for REAPER — SineForge</title>
   <style>
     html, body {
       margin: 0;
@@ -14,16 +14,18 @@
     }
     body {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 28px;
       padding: 32px 16px;
     }
   </style>
 </head>
 <body>
-<!-- MyDaw Branded Signed Installer Widget (self-hosted signed ReaBoot v1.2.0) -->
+<!-- Shared styles for SineForge ReaBoot Installer Cards (self-hosted signed ReaBoot v1.2.0) -->
 <style>
-  #mydaw-installer-card {
+  .sf-installer-card {
     --md-bg: #111318;
     --md-surface: #181c24;
     --md-surface-2: #1f2530;
@@ -36,6 +38,7 @@
     --md-warn: #f5b942;
     box-sizing: border-box;
     max-width: 660px;
+    width: 100%;
     margin: 0 auto;
     padding: 28px;
     border-radius: 16px;
@@ -46,17 +49,17 @@
     line-height: 1.5;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
-  #mydaw-installer-card *, #mydaw-installer-card *::before, #mydaw-installer-card *::after {
+  .sf-installer-card *, .sf-installer-card *::before, .sf-installer-card *::after {
     box-sizing: border-box;
   }
-  #mydaw-installer-card .md-badges {
+  .sf-installer-card .md-badges {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     margin-bottom: 14px;
   }
-  #mydaw-installer-card .md-badge {
+  .sf-installer-card .md-badge {
     display: inline-flex;
     align-items: center;
     padding: 3px 10px;
@@ -68,39 +71,39 @@
     border: 1px solid var(--md-border);
     color: var(--md-muted);
   }
-  #mydaw-installer-card .md-badge-accent {
+  .sf-installer-card .md-badge-accent {
     color: #ffb180;
     border-color: rgba(255, 122, 47, 0.35);
     background: rgba(255, 122, 47, 0.12);
   }
-  #mydaw-installer-card .md-badge-beta {
+  .sf-installer-card .md-badge-beta {
     color: #fde7b5;
     border-color: rgba(245, 185, 66, 0.40);
     background: rgba(245, 185, 66, 0.12);
   }
-  #mydaw-installer-card .md-title {
+  .sf-installer-card .md-title {
     margin: 0 0 6px;
     font-size: 26px;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--md-text);
   }
-  #mydaw-installer-card .md-subtitle {
+  .sf-installer-card .md-subtitle {
     margin: 0 0 20px;
     font-size: 14px;
     color: var(--md-muted);
   }
-  #mydaw-installer-card .md-platforms {
+  .sf-installer-card .md-platforms {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 16px;
   }
   @media (max-width: 560px) {
-    #mydaw-installer-card { padding: 20px; }
-    #mydaw-installer-card .md-platforms { grid-template-columns: 1fr; }
+    .sf-installer-card { padding: 20px; }
+    .sf-installer-card .md-platforms { grid-template-columns: 1fr; }
   }
-  #mydaw-installer-card .md-plat-btn {
+  .sf-installer-card .md-plat-btn {
     appearance: none;
     border: 1px solid var(--md-border);
     background: var(--md-surface);
@@ -113,29 +116,29 @@
     text-align: center;
     transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
   }
-  #mydaw-installer-card .md-plat-btn:hover {
+  .sf-installer-card .md-plat-btn:hover {
     border-color: rgba(255, 255, 255, 0.25);
     color: var(--md-text);
   }
-  #mydaw-installer-card .md-plat-btn.is-active {
+  .sf-installer-card .md-plat-btn.is-active {
     border-color: var(--md-accent);
     background: rgba(255, 122, 47, 0.14);
     color: var(--md-text);
   }
-  #mydaw-installer-card .md-plat-detected {
+  .sf-installer-card .md-plat-detected {
     display: block;
     margin-top: 2px;
     font-size: 11px;
     font-weight: 500;
     color: var(--md-ok);
   }
-  #mydaw-installer-card .md-actions {
+  .sf-installer-card .md-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
   }
-  #mydaw-installer-card .md-btn-primary {
+  .sf-installer-card .md-btn-primary {
     flex: 1 1 260px;
     appearance: none;
     border: none;
@@ -148,13 +151,13 @@
     cursor: pointer;
     transition: background 0.15s ease, transform 0.08s ease;
   }
-  #mydaw-installer-card .md-btn-primary:hover {
+  .sf-installer-card .md-btn-primary:hover {
     background: var(--md-accent-hover);
   }
-  #mydaw-installer-card .md-btn-primary:active {
+  .sf-installer-card .md-btn-primary:active {
     transform: translateY(1px);
   }
-  #mydaw-installer-card .md-btn-secondary {
+  .sf-installer-card .md-btn-secondary {
     flex: 0 1 auto;
     appearance: none;
     border: 1px solid var(--md-border);
@@ -167,11 +170,11 @@
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
-  #mydaw-installer-card .md-btn-secondary:hover {
+  .sf-installer-card .md-btn-secondary:hover {
     border-color: rgba(255, 255, 255, 0.28);
     background: #28303e;
   }
-  #mydaw-installer-card .md-status {
+  .sf-installer-card .md-status {
     margin-top: 12px;
     padding: 10px 12px;
     border-radius: 10px;
@@ -181,25 +184,25 @@
     color: var(--md-muted);
     display: none;
   }
-  #mydaw-installer-card .md-status.is-visible { display: block; }
-  #mydaw-installer-card .md-status.is-ok {
+  .sf-installer-card .md-status.is-visible { display: block; }
+  .sf-installer-card .md-status.is-ok {
     border-color: rgba(58, 210, 159, 0.35);
     color: #c8f5e5;
     background: rgba(58, 210, 159, 0.08);
   }
-  #mydaw-installer-card .md-status.is-warn {
+  .sf-installer-card .md-status.is-warn {
     border-color: rgba(245, 185, 66, 0.40);
     color: #fde7b5;
     background: rgba(245, 185, 66, 0.09);
   }
-  #mydaw-installer-card .md-steps {
+  .sf-installer-card .md-steps {
     margin: 22px 0 0;
     padding: 0;
     list-style: none;
     display: grid;
     gap: 10px;
   }
-  #mydaw-installer-card .md-step {
+  .sf-installer-card .md-step {
     display: flex;
     gap: 12px;
     align-items: flex-start;
@@ -210,8 +213,8 @@
     font-size: 13.5px;
     color: var(--md-muted);
   }
-  #mydaw-installer-card .md-step strong { color: var(--md-text); }
-  #mydaw-installer-card .md-step-num {
+  .sf-installer-card .md-step strong { color: var(--md-text); }
+  .sf-installer-card .md-step-num {
     flex: 0 0 24px;
     width: 24px;
     height: 24px;
@@ -226,7 +229,7 @@
     border: 1px solid rgba(255, 122, 47, 0.35);
     margin-top: 1px;
   }
-  #mydaw-installer-card .md-footer {
+  .sf-installer-card .md-footer {
     margin-top: 18px;
     padding-top: 16px;
     border-top: 1px solid var(--md-border);
@@ -236,21 +239,21 @@
     font-size: 13px;
     color: var(--md-muted);
   }
-  #mydaw-installer-card .md-footer a {
+  .sf-installer-card .md-footer a {
     color: #ffb180;
     text-decoration: none;
     font-weight: 600;
   }
-  #mydaw-installer-card .md-footer a:hover {
+  .sf-installer-card .md-footer a:hover {
     text-decoration: underline;
   }
-  #mydaw-installer-card .md-recipe-details summary {
+  .sf-installer-card .md-recipe-details summary {
     cursor: pointer;
     color: var(--md-muted);
     font-size: 12.5px;
     user-select: none;
   }
-  #mydaw-installer-card .md-recipe-details pre {
+  .sf-installer-card .md-recipe-details pre {
     margin: 8px 0 0;
     padding: 10px 12px;
     border-radius: 8px;
@@ -262,14 +265,16 @@
     white-space: pre-wrap;
     word-break: break-all;
   }
-  #mydaw-installer-card .md-meta {
+  .sf-installer-card .md-meta {
     font-size: 12px;
     color: #798396;
   }
 </style>
-<div id="mydaw-installer-card" data-version="2.600.0-beta.2" data-channel="beta">
+
+<!-- Card 1: MyDaw Beta -->
+<div id="mydaw-installer-card" class="sf-installer-card" data-installer-card="mydaw" data-version="2.600.0-beta.3" data-channel="beta">
   <div class="md-badges">
-    <span id="mydaw-version-badge" class="md-badge md-badge-accent">MyDaw v2.600.0-beta.2</span>
+    <span id="mydaw-version-badge" class="md-badge md-badge-accent">MyDaw v2.600.0-beta.3</span>
     <span class="md-badge md-badge-beta">Beta Channel</span>
     <span class="md-badge">Signed Installer</span>
     <span class="md-badge">Main &amp; Portable REAPER</span>
@@ -279,7 +284,7 @@
     Pre-release testing build: installs REAPER, ReaPack, the latest MyDaw Beta extension, themes, keymaps, scripts, and fonts in one guided step.
   </p>
 
-  <div class="md-platforms" role="tablist" aria-label="Select platform">
+  <div class="md-platforms" role="tablist" aria-label="Select platform for MyDaw">
     <button type="button" class="md-plat-btn" data-platform="win64" role="tab" aria-selected="false">
       Windows x64
       <span class="md-plat-detected" hidden>Detected</span>
@@ -351,48 +356,115 @@
     </div>
   </div>
 </div>
+
+<!-- Card 2: Forge Standalone (Beta) -->
+<div id="forge-installer-card" class="sf-installer-card" data-installer-card="forge" data-version="1.0.0-beta.1" data-channel="beta">
+  <div class="md-badges">
+    <span id="forge-version-badge" class="md-badge md-badge-accent">Forge v1.0.0-beta.1</span>
+    <span class="md-badge md-badge-beta">Beta Channel</span>
+    <span class="md-badge">Extension Only</span>
+    <span class="md-badge">Signed Installer</span>
+    <span class="md-badge">Main &amp; Portable REAPER</span>
+  </div>
+  <h2 class="md-title">Download Forge Standalone (Beta) for REAPER</h2>
+  <p class="md-subtitle">
+    Pre-release standalone extension: installs REAPER, ReaPack, and the latest Forge Beta extension into <code>UserPlugins</code> without modifying your existing REAPER theme, keymaps, or config.
+  </p>
+
+  <div class="md-platforms" role="tablist" aria-label="Select platform for Forge">
+    <button type="button" class="md-plat-btn" data-platform="win64" role="tab" aria-selected="false">
+      Windows x64
+      <span class="md-plat-detected" hidden>Detected</span>
+    </button>
+    <button type="button" class="md-plat-btn" data-platform="macos_arm64" role="tab" aria-selected="false">
+      macOS Apple Silicon
+      <span class="md-plat-detected" hidden>Detected</span>
+    </button>
+    <button type="button" class="md-plat-btn" data-platform="macos_x64" role="tab" aria-selected="false">
+      macOS Intel
+      <span class="md-plat-detected" hidden>Detected</span>
+    </button>
+  </div>
+
+  <div class="md-actions">
+    <button id="forge-download-btn" type="button" class="md-btn-primary">
+      Download Forge Beta Installer
+    </button>
+    <button id="forge-copy-recipe-btn" type="button" class="md-btn-secondary">
+      Copy recipe
+    </button>
+  </div>
+
+  <div id="forge-download-status" class="md-status" role="status" aria-live="polite"></div>
+
+  <ol class="md-steps">
+    <li class="md-step">
+      <span class="md-step-num">1</span>
+      <div>
+        <strong>Download &amp; run the signed installer.</strong> Clicking Download automatically copies the Forge Beta recipe to your clipboard and downloads the signed ReaBoot v1.2.0 installer.
+      </div>
+    </li>
+    <li class="md-step">
+      <span class="md-step-num">2</span>
+      <div>
+        <strong>Pick Portable or Main REAPER.</strong> Choose your existing <strong>Main REAPER</strong> or a clean <strong>Portable REAPER</strong> and click <strong>Install</strong>. Your existing theme, keymaps, and <code>.ini</code> settings stay untouched.
+      </div>
+    </li>
+    <li class="md-step">
+      <span class="md-step-num">3</span>
+      <div>
+        <strong>Click Start REAPER.</strong> Launch Forge from the REAPER Action List (<code>Forge: Open Window</code>). Updates arrive via ReaPack.
+      </div>
+    </li>
+  </ol>
+
+  <div class="md-footer">
+    <div>
+      Manual install in existing REAPER via ReaPack (enable pre-releases):
+      <a href="https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml</a>
+    </div>
+    <details class="md-recipe-details">
+      <summary>Manual Forge Beta recipe JSON (if clipboard access is blocked)</summary>
+      <pre id="forge-recipe-pre">{
+  &quot;name&quot;: &quot;Forge (Beta)&quot;,
+  &quot;sub_title&quot;: &quot;Standalone Forge audio/MIDI workflow extension for REAPER (Pre-release)&quot;,
+  &quot;description&quot;: &quot;Installs REAPER (Main or Portable), ReaPack, and the latest standalone Forge beta extension without modifying your existing REAPER theme, keymaps, or config.&quot;,
+  &quot;website&quot;: &quot;https://sineforge.art/&quot;,
+  &quot;skip_additional_packages&quot;: true,
+  &quot;required_packages&quot;: [
+    &quot;https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/Forge_Extension.ext&amp;v=latest-pre&quot;
+  ]
+}</pre>
+    </details>
+    <div class="md-meta">
+      Powered by official signed ReaBoot v1.2.0 &middot;
+      <a href="https://github.com/nappies/MydawConfig/tree/master/reaboot" target="_blank" rel="noopener noreferrer">Binaries &amp; GPLv3 source on GitHub</a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
-  const RECIPE_JSON = "{\n  \"name\": \"MyDaw (Beta)\",\n  \"sub_title\": \"Pre-release beta channel for MyDaw REAPER extension & configuration\",\n  \"description\": \"Installs REAPER (Main or Portable), ReaPack, the latest MyDaw pre-release beta extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.\",\n  \"website\": \"https://sineforge.art/\",\n  \"skip_additional_packages\": true,\n  \"required_packages\": [\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest-pre\",\n    \"https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&v=latest\"\n  ]\n}";
-  const PLATFORMS = {
-  "win64": {
-    "label": "Windows x64",
-    "shortLabel": "Windows x64",
-    "reabootAsset": "ReaBoot-windows-x64.exe",
-    "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-windows-x64.exe",
-    "offlineFile": "MyDaw_Offline_Setup_win64.exe",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_win64.exe"
-  },
-  "macos_arm64": {
-    "label": "macOS Apple Silicon (M1-M4)",
-    "shortLabel": "macOS Apple Silicon",
-    "reabootAsset": "ReaBoot-macos-arm64.zip",
-    "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-arm64.zip",
-    "offlineFile": "MyDaw_Offline_Setup_macos_arm64.app.zip",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_arm64.app.zip"
-  },
-  "macos_x64": {
-    "label": "macOS Intel (x64)",
-    "shortLabel": "macOS Intel",
-    "reabootAsset": "ReaBoot-macos-x86_64.zip",
-    "reabootUrl": "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-x86_64.zip",
-    "offlineFile": "MyDaw_Offline_Setup_macos_x64.app.zip",
-    "offlineUrl": "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_x64.app.zip"
-  }
-};
-
-  const card = document.getElementById("mydaw-installer-card");
-  if (!card) return;
-  const platButtons = Array.from(card.querySelectorAll(".md-plat-btn"));
-  const downloadBtn = document.getElementById("mydaw-download-btn");
-  const copyBtn = document.getElementById("mydaw-copy-recipe-btn");
-  const statusEl = document.getElementById("mydaw-download-status");
-  const offlineLink = document.getElementById("mydaw-offline-link");
-
-  let selectedPlatform = "win64";
-  let detectedPlatform = null;
-  let macArchUncertain = false;
-  let userPickedManually = false;
+  const REABOOT_PLATFORMS = {
+    win64: {
+      label: "Windows x64",
+      shortLabel: "Windows x64",
+      reabootAsset: "ReaBoot-windows-x64.exe",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-windows-x64.exe"
+    },
+    macos_arm64: {
+      label: "macOS Apple Silicon (M1-M4)",
+      shortLabel: "macOS Apple Silicon",
+      reabootAsset: "ReaBoot-macos-arm64.zip",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-arm64.zip"
+    },
+    macos_x64: {
+      label: "macOS Intel (x64)",
+      shortLabel: "macOS Intel",
+      reabootAsset: "ReaBoot-macos-x86_64.zip",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-x86_64.zip"
+    }
+  };
 
   function detectInitialPlatform() {
     const ua = navigator.userAgent || "";
@@ -408,7 +480,7 @@
           const dbg = gl.getExtension("WEBGL_debug_renderer_info");
           const parts = [
             dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "",
-            String(gl.getParameter(gl.RENDERER) || ""),
+            String(gl.getParameter(gl.RENDERER) || "")
           ];
           const renderer = parts.join(" ").toLowerCase();
           // Check discrete/Intel GPUs first; Safari spoofs generic "Apple GPU" on BOTH Intel & Apple Silicon Macs.
@@ -427,22 +499,16 @@
     return { selected: "win64", detected: null, uncertainMac: false };
   }
 
-  function setStatus(html, kind) {
-    if (!statusEl) return;
-    statusEl.innerHTML = html;
-    statusEl.className = "md-status is-visible " + (kind === "warn" ? "is-warn" : "is-ok");
-  }
-
-  async function copyRecipeToClipboard() {
+  async function copyTextToClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
       try {
-        await navigator.clipboard.writeText(RECIPE_JSON);
+        await navigator.clipboard.writeText(text);
         return true;
       } catch (_) {}
     }
     try {
       const ta = document.createElement("textarea");
-      ta.value = RECIPE_JSON;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed";
       ta.style.opacity = "0";
@@ -457,55 +523,78 @@
     }
   }
 
-  function render() {
-    const cfg = PLATFORMS[selectedPlatform] || PLATFORMS.win64;
-    platButtons.forEach(function(btn) {
-      const key = btn.getAttribute("data-platform");
-      const active = (key === selectedPlatform);
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
-      const detEl = btn.querySelector(".md-plat-detected");
-      if (detEl) {
-        detEl.hidden = (key !== detectedPlatform);
+  const initialDetection = detectInitialPlatform();
+  const highEntropyPromise = (
+    navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function"
+  )
+    ? navigator.userAgentData.getHighEntropyValues(["platform", "architecture"]).catch(function() { return null; })
+    : Promise.resolve(null);
+
+  function initInstallerCard(opts) {
+    const card = document.getElementById(opts.cardId);
+    if (!card) return;
+    const platButtons = Array.from(card.querySelectorAll(".md-plat-btn"));
+    const downloadBtn = document.getElementById(opts.downloadBtnId);
+    const copyBtn = document.getElementById(opts.copyBtnId);
+    const statusEl = document.getElementById(opts.statusId);
+    const offlineLink = opts.offlineLinkId ? document.getElementById(opts.offlineLinkId) : null;
+    const versionBadge = document.getElementById(opts.versionBadgeId);
+
+    let selectedPlatform = initialDetection.selected;
+    let detectedPlatform = initialDetection.detected;
+    let macArchUncertain = initialDetection.uncertainMac;
+    let userPickedManually = false;
+
+    function setStatus(html, kind) {
+      if (!statusEl) return;
+      statusEl.innerHTML = html;
+      statusEl.className = "md-status is-visible " + (kind === "warn" ? "is-warn" : "is-ok");
+    }
+
+    function render() {
+      const cfg = REABOOT_PLATFORMS[selectedPlatform] || REABOOT_PLATFORMS.win64;
+      platButtons.forEach(function(btn) {
+        const key = btn.getAttribute("data-platform");
+        const active = (key === selectedPlatform);
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        const detEl = btn.querySelector(".md-plat-detected");
+        if (detEl) {
+          detEl.hidden = (key !== detectedPlatform);
+        }
+      });
+      if (downloadBtn) {
+        downloadBtn.textContent = opts.downloadLabelPrefix + " (" + cfg.shortLabel + ")";
       }
-    });
-    if (downloadBtn) {
-      downloadBtn.textContent = "Download MyDaw Beta (" + cfg.shortLabel + ")";
+      if (offlineLink && opts.offlinePlatforms && opts.offlinePlatforms[selectedPlatform]) {
+        const off = opts.offlinePlatforms[selectedPlatform];
+        offlineLink.href = off.offlineUrl;
+        offlineLink.textContent = off.offlineFile;
+      }
     }
-    if (offlineLink) {
-      offlineLink.href = cfg.offlineUrl;
-      offlineLink.textContent = cfg.offlineFile;
+
+    render();
+    if (macArchUncertain) {
+      setStatus(
+        "Your browser hides Mac CPU architecture. Please confirm <strong>macOS Apple Silicon (M1–M4)</strong> vs <strong>macOS Intel</strong> via <strong> → About This Mac</strong> before downloading.",
+        "warn"
+      );
     }
-  }
 
-  const initDet = detectInitialPlatform();
-  detectedPlatform = initDet.detected;
-  selectedPlatform = initDet.selected;
-  macArchUncertain = initDet.uncertainMac;
-  render();
+    if (typeof fetch === "function" && opts.manifestUrl) {
+      fetch(opts.manifestUrl, { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(mf) {
+          const ver = mf && mf.beta && mf.beta.version;
+          if (!ver) return;
+          if (versionBadge) versionBadge.textContent = opts.badgePrefix + ver;
+          card.setAttribute("data-version", ver);
+        })
+        .catch(function() {});
+    }
 
-  if (typeof fetch === "function") {
-    fetch("release-manifest.json", { cache: "no-store" })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(mf) {
-        const ver = mf && mf.beta && mf.beta.version;
-        if (!ver) return;
-        const badge = document.getElementById("mydaw-version-badge");
-        if (badge) badge.textContent = "MyDaw v" + ver;
-        card.setAttribute("data-version", ver);
-        document.title = "Download MyDaw Beta (v" + ver + ") for REAPER — SineForge";
-      })
-      .catch(function() {});
-  }
-  if (macArchUncertain) {
-    setStatus(
-      "Your browser hides Mac CPU architecture. Please confirm <strong>macOS Apple Silicon (M1–M4)</strong> vs <strong>macOS Intel</strong> via <strong> → About This Mac</strong> before downloading.",
-      "warn"
-    );
-  }
-
-  if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-    navigator.userAgentData.getHighEntropyValues(["platform", "architecture"]).then(function(vals) {
+    highEntropyPromise.then(function(vals) {
+      if (!vals) return;
       const p = String(vals.platform || "").toLowerCase();
       const arch = String(vals.architecture || "").toLowerCase();
       if (p.includes("mac")) {
@@ -528,54 +617,115 @@
         statusEl.innerHTML = "";
       }
       render();
-    }).catch(function() {});
+    });
+
+    platButtons.forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        const key = btn.getAttribute("data-platform");
+        if (REABOOT_PLATFORMS[key]) {
+          userPickedManually = true;
+          selectedPlatform = key;
+          render();
+        }
+      });
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async function() {
+        const copied = await copyTextToClipboard(opts.recipeJson);
+        if (copied) {
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = "Copied ✓";
+          setStatus(opts.productName + " recipe copied to clipboard! Launch ReaBoot and it will load the recipe automatically.", "ok");
+          setTimeout(function() { copyBtn.textContent = prev; }, 2200);
+        } else {
+          setStatus("Could not access clipboard automatically. Expand <strong>Manual recipe JSON</strong> below to copy it.", "warn");
+        }
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener("click", async function() {
+        const cfg = REABOOT_PLATFORMS[selectedPlatform] || REABOOT_PLATFORMS.win64;
+        const copied = await copyTextToClipboard(opts.recipeJson);
+        if (copied) {
+          setStatus(
+            "Recipe copied to clipboard! Downloading <code>" + cfg.reabootAsset + "</code>... " +
+            "Run it, choose <strong>Portable</strong> or <strong>Main REAPER</strong>, then click <strong>Start REAPER</strong>.",
+            "ok"
+          );
+        } else {
+          setStatus(
+            "Downloading <code>" + cfg.reabootAsset + "</code>... " +
+            "Click <strong>Copy recipe</strong> before launching ReaBoot so it picks up the " + opts.productName + " recipe.",
+            "warn"
+          );
+        }
+        window.location.href = cfg.reabootUrl;
+      });
+    }
   }
 
-  platButtons.forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      const key = btn.getAttribute("data-platform");
-      if (PLATFORMS[key]) {
-        userPickedManually = true;
-        selectedPlatform = key;
-        render();
+  initInstallerCard({
+    cardId: "mydaw-installer-card",
+    downloadBtnId: "mydaw-download-btn",
+    copyBtnId: "mydaw-copy-recipe-btn",
+    statusId: "mydaw-download-status",
+    offlineLinkId: "mydaw-offline-link",
+    versionBadgeId: "mydaw-version-badge",
+    productName: "MyDaw",
+    badgePrefix: "MyDaw v",
+    downloadLabelPrefix: "Download MyDaw Beta",
+    manifestUrl: "release-manifest.json",
+    recipeJson: JSON.stringify({
+      name: "MyDaw (Beta)",
+      sub_title: "Pre-release beta channel for MyDaw REAPER extension & configuration",
+      description: "Installs REAPER (Main or Portable), ReaPack, the latest MyDaw pre-release beta extension, and the MyDaw config payload. After clicking 'Start REAPER', MyDaw will automatically apply themes, keymaps, scripts, user fonts, and settings.",
+      website: "https://sineforge.art/",
+      skip_additional_packages: true,
+      required_packages: [
+        "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/MyDaw_Extension.ext&v=latest-pre",
+        "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Data/MyDaw_Config.zip&v=latest"
+      ]
+    }, null, 2),
+    offlinePlatforms: {
+      win64: {
+        offlineFile: "MyDaw_Offline_Setup_win64.exe",
+        offlineUrl: "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_win64.exe"
+      },
+      macos_arm64: {
+        offlineFile: "MyDaw_Offline_Setup_macos_arm64.app.zip",
+        offlineUrl: "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_arm64.app.zip"
+      },
+      macos_x64: {
+        offlineFile: "MyDaw_Offline_Setup_macos_x64.app.zip",
+        offlineUrl: "https://github.com/nappies/MydawConfig/raw/refs/heads/offline-beta/MyDaw_Offline_Setup_macos_x64.app.zip"
       }
-    });
+    }
   });
 
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async function() {
-      const copied = await copyRecipeToClipboard();
-      if (copied) {
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = "Copied ✓";
-        setStatus("MyDaw recipe copied to clipboard! Launch ReaBoot and it will load the recipe automatically.", "ok");
-        setTimeout(function() { copyBtn.textContent = prev; }, 2200);
-      } else {
-        setStatus("Could not access clipboard automatically. Expand <strong>Manual recipe JSON</strong> below to copy it.", "warn");
-      }
-    });
-  }
-
-  if (downloadBtn) {
-    downloadBtn.addEventListener("click", async function() {
-      const cfg = PLATFORMS[selectedPlatform] || PLATFORMS.win64;
-      const copied = await copyRecipeToClipboard();
-      if (copied) {
-        setStatus(
-          "Recipe copied to clipboard! Downloading <code>" + cfg.reabootAsset + "</code>... " +
-          "Run it, choose <strong>Portable</strong> or <strong>Main REAPER</strong>, then click <strong>Start REAPER</strong>.",
-          "ok"
-        );
-      } else {
-        setStatus(
-          "Downloading <code>" + cfg.reabootAsset + "</code>... " +
-          "Click <strong>Copy recipe</strong> before launching ReaBoot so it picks up the MyDaw recipe.",
-          "warn"
-        );
-      }
-      window.location.href = cfg.reabootUrl;
-    });
-  }
+  initInstallerCard({
+    cardId: "forge-installer-card",
+    downloadBtnId: "forge-download-btn",
+    copyBtnId: "forge-copy-recipe-btn",
+    statusId: "forge-download-status",
+    offlineLinkId: null,
+    versionBadgeId: "forge-version-badge",
+    productName: "Forge",
+    badgePrefix: "Forge v",
+    downloadLabelPrefix: "Download Forge Beta",
+    manifestUrl: "forge/release-manifest.json",
+    recipeJson: JSON.stringify({
+      name: "Forge (Beta)",
+      sub_title: "Standalone Forge audio/MIDI workflow extension for REAPER (Pre-release)",
+      description: "Installs REAPER (Main or Portable), ReaPack, and the latest standalone Forge beta extension without modifying your existing REAPER theme, keymaps, or config.",
+      website: "https://sineforge.art/",
+      skip_additional_packages: true,
+      required_packages: [
+        "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/Forge_Extension.ext&v=latest-pre"
+      ]
+    }, null, 2)
+  });
 })();
 </script>
 

@@ -1,0 +1,534 @@
+<!-- Forge Standalone Branded Signed Installer Widget (self-hosted signed ReaBoot v1.2.0) -->
+<style>
+  #forge-installer-card {
+    --fg-bg: #111318;
+    --fg-surface: #181c24;
+    --fg-surface-2: #1f2530;
+    --fg-border: rgba(255, 255, 255, 0.10);
+    --fg-text: #f3f5f8;
+    --fg-muted: #9aa4b5;
+    --fg-accent: #ff7a2f;
+    --fg-accent-hover: #ff8f4d;
+    --fg-ok: #3ad29f;
+    --fg-warn: #f5b942;
+    box-sizing: border-box;
+    max-width: 660px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px;
+    border-radius: 16px;
+    background: radial-gradient(120% 100% at 0% 0%, rgba(255, 122, 47, 0.12), transparent 55%), var(--fg-bg);
+    border: 1px solid var(--fg-border);
+    color: var(--fg-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.5;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  #forge-installer-card *, #forge-installer-card *::before, #forge-installer-card *::after {
+    box-sizing: border-box;
+  }
+  #forge-installer-card .fg-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  #forge-installer-card .fg-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: var(--fg-surface-2);
+    border: 1px solid var(--fg-border);
+    color: var(--fg-muted);
+  }
+  #forge-installer-card .fg-badge-accent {
+    color: #ffb180;
+    border-color: rgba(255, 122, 47, 0.35);
+    background: rgba(255, 122, 47, 0.12);
+  }
+  #forge-installer-card .fg-title {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--fg-text);
+  }
+  #forge-installer-card .fg-subtitle {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+  #forge-installer-card .fg-platforms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 560px) {
+    #forge-installer-card { padding: 20px; }
+    #forge-installer-card .fg-platforms { grid-template-columns: 1fr; }
+  }
+  #forge-installer-card .fg-plat-btn {
+    appearance: none;
+    border: 1px solid var(--fg-border);
+    background: var(--fg-surface);
+    color: var(--fg-muted);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  #forge-installer-card .fg-plat-btn:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--fg-text);
+  }
+  #forge-installer-card .fg-plat-btn.is-active {
+    border-color: var(--fg-accent);
+    background: rgba(255, 122, 47, 0.14);
+    color: var(--fg-text);
+  }
+  #forge-installer-card .fg-plat-detected {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fg-ok);
+  }
+  #forge-installer-card .fg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  #forge-installer-card .fg-btn-primary {
+    flex: 1 1 260px;
+    appearance: none;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0e1014;
+    background: var(--fg-accent);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.08s ease;
+  }
+  #forge-installer-card .fg-btn-primary:hover {
+    background: var(--fg-accent-hover);
+  }
+  #forge-installer-card .fg-btn-primary:active {
+    transform: translateY(1px);
+  }
+  #forge-installer-card .fg-btn-secondary {
+    flex: 0 1 auto;
+    appearance: none;
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg-text);
+    background: var(--fg-surface-2);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  #forge-installer-card .fg-btn-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: #28303e;
+  }
+  #forge-installer-card .fg-status {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    background: var(--fg-surface);
+    border: 1px solid var(--fg-border);
+    color: var(--fg-muted);
+    display: none;
+  }
+  #forge-installer-card .fg-status.is-visible { display: block; }
+  #forge-installer-card .fg-status.is-ok {
+    border-color: rgba(58, 210, 159, 0.35);
+    color: #c8f5e5;
+    background: rgba(58, 210, 159, 0.08);
+  }
+  #forge-installer-card .fg-status.is-warn {
+    border-color: rgba(245, 185, 66, 0.40);
+    color: #fde7b5;
+    background: rgba(245, 185, 66, 0.09);
+  }
+  #forge-installer-card .fg-steps {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  #forge-installer-card .fg-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--fg-surface);
+    border: 1px solid var(--fg-border);
+    font-size: 13.5px;
+    color: var(--fg-muted);
+  }
+  #forge-installer-card .fg-step strong { color: var(--fg-text); }
+  #forge-installer-card .fg-step-num {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 122, 47, 0.16);
+    color: #ffb180;
+    border: 1px solid rgba(255, 122, 47, 0.35);
+    margin-top: 1px;
+  }
+  #forge-installer-card .fg-footer {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--fg-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  #forge-installer-card .fg-footer a {
+    color: #ffb180;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  #forge-installer-card .fg-footer a:hover {
+    text-decoration: underline;
+  }
+  #forge-installer-card .fg-recipe-details summary {
+    cursor: pointer;
+    color: var(--fg-muted);
+    font-size: 12.5px;
+    user-select: none;
+  }
+  #forge-installer-card .fg-recipe-details pre {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #0b0d11;
+    border: 1px solid var(--fg-border);
+    color: #cdd6e5;
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  #forge-installer-card .fg-meta {
+    font-size: 12px;
+    color: #798396;
+  }
+</style>
+<div id="forge-installer-card" data-version="1.0.0">
+  <div class="fg-badges">
+    <span id="forge-version-badge" class="fg-badge fg-badge-accent">Forge v1.0.0</span>
+    <span class="fg-badge">Extension Only</span>
+    <span class="fg-badge">Signed Installer</span>
+    <span class="fg-badge">Main &amp; Portable REAPER</span>
+  </div>
+  <h2 class="fg-title">Download Forge for REAPER</h2>
+  <p class="fg-subtitle">
+    Installs REAPER, ReaPack, and the standalone Forge extension into <code>UserPlugins</code> without modifying your existing REAPER theme, keymaps, or config.
+  </p>
+
+  <div class="fg-platforms" role="tablist" aria-label="Select platform for Forge">
+    <button type="button" class="fg-plat-btn" data-platform="win64" role="tab" aria-selected="false">
+      Windows x64
+      <span class="fg-plat-detected" hidden>Detected</span>
+    </button>
+    <button type="button" class="fg-plat-btn" data-platform="macos_arm64" role="tab" aria-selected="false">
+      macOS Apple Silicon
+      <span class="fg-plat-detected" hidden>Detected</span>
+    </button>
+    <button type="button" class="fg-plat-btn" data-platform="macos_x64" role="tab" aria-selected="false">
+      macOS Intel
+      <span class="fg-plat-detected" hidden>Detected</span>
+    </button>
+  </div>
+
+  <div class="fg-actions">
+    <button id="forge-download-btn" type="button" class="fg-btn-primary">
+      Download Forge Installer
+    </button>
+    <button id="forge-copy-recipe-btn" type="button" class="fg-btn-secondary">
+      Copy recipe
+    </button>
+  </div>
+
+  <div id="forge-download-status" class="fg-status" role="status" aria-live="polite"></div>
+
+  <ol class="fg-steps">
+    <li class="fg-step">
+      <span class="fg-step-num">1</span>
+      <div>
+        <strong>Download &amp; run the signed installer.</strong> Clicking Download automatically copies the Forge recipe to your clipboard and downloads the signed ReaBoot v1.2.0 installer.
+      </div>
+    </li>
+    <li class="fg-step">
+      <span class="fg-step-num">2</span>
+      <div>
+        <strong>Pick Portable or Main REAPER.</strong> Choose your existing <strong>Main REAPER</strong> or a clean <strong>Portable REAPER</strong> and click <strong>Install</strong>. Your existing theme, keymaps, and <code>.ini</code> settings remain untouched.
+      </div>
+    </li>
+    <li class="fg-step">
+      <span class="fg-step-num">3</span>
+      <div>
+        <strong>Click Start REAPER.</strong> Run the <code>Forge: Open Window</code> action from the REAPER Action List. Future updates arrive automatically via ReaPack.
+      </div>
+    </li>
+  </ol>
+
+  <div class="fg-footer">
+    <div>
+      Already using ReaPack? Import repository URL:
+      <a href="https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml</a>
+    </div>
+    <details class="fg-recipe-details">
+      <summary>Manual recipe JSON (if clipboard access is blocked)</summary>
+      <pre id="forge-recipe-pre">{
+  &quot;name&quot;: &quot;Forge&quot;,
+  &quot;sub_title&quot;: &quot;Standalone Forge audio/MIDI workflow extension for REAPER&quot;,
+  &quot;description&quot;: &quot;Installs REAPER (Main or Portable), ReaPack, and the standalone Forge extension without modifying your existing REAPER theme, keymaps, or config.&quot;,
+  &quot;website&quot;: &quot;https://sineforge.art/&quot;,
+  &quot;skip_additional_packages&quot;: true,
+  &quot;required_packages&quot;: [
+    &quot;https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/Forge_Extension.ext&amp;v=latest&quot;
+  ]
+}</pre>
+    </details>
+    <div class="fg-meta">
+      Powered by official signed ReaBoot v1.2.0 &middot;
+      <a href="https://github.com/nappies/MydawConfig/tree/master/reaboot" target="_blank" rel="noopener noreferrer">Binaries &amp; GPLv3 source on GitHub</a>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  const RECIPE_JSON = JSON.stringify({
+    name: "Forge",
+    sub_title: "Standalone Forge audio/MIDI workflow extension for REAPER",
+    description: "Installs REAPER (Main or Portable), ReaPack, and the standalone Forge extension without modifying your existing REAPER theme, keymaps, or config.",
+    website: "https://sineforge.art/",
+    skip_additional_packages: true,
+    required_packages: [
+      "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/Forge_Extension.ext&v=latest"
+    ]
+  }, null, 2);
+
+  const PLATFORMS = {
+    win64: {
+      label: "Windows x64",
+      shortLabel: "Windows x64",
+      reabootAsset: "ReaBoot-windows-x64.exe",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-windows-x64.exe"
+    },
+    macos_arm64: {
+      label: "macOS Apple Silicon (M1-M4)",
+      shortLabel: "macOS Apple Silicon",
+      reabootAsset: "ReaBoot-macos-arm64.zip",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-arm64.zip"
+    },
+    macos_x64: {
+      label: "macOS Intel (x64)",
+      shortLabel: "macOS Intel",
+      reabootAsset: "ReaBoot-macos-x86_64.zip",
+      reabootUrl: "https://raw.githubusercontent.com/nappies/MydawConfig/master/reaboot/ReaBoot-macos-x86_64.zip"
+    }
+  };
+
+  const card = document.getElementById("forge-installer-card");
+  if (!card) return;
+  const platButtons = Array.from(card.querySelectorAll(".fg-plat-btn"));
+  const downloadBtn = document.getElementById("forge-download-btn");
+  const copyBtn = document.getElementById("forge-copy-recipe-btn");
+  const statusEl = document.getElementById("forge-download-status");
+
+  let selectedPlatform = "win64";
+  let detectedPlatform = null;
+  let macArchUncertain = false;
+  let userPickedManually = false;
+
+  function detectInitialPlatform() {
+    const ua = navigator.userAgent || "";
+    const plat = (navigator.platform || "").toLowerCase();
+    if (ua.includes("Windows") || plat.includes("win")) {
+      return { selected: "win64", detected: "win64", uncertainMac: false };
+    }
+    if (ua.includes("Mac") || plat.includes("mac")) {
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          const parts = [
+            dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "",
+            String(gl.getParameter(gl.RENDERER) || "")
+          ];
+          const renderer = parts.join(" ").toLowerCase();
+          if (/\b(intel|amd|radeon|nvidia|geforce|iris|uhd|hd graphics)\b/.test(renderer)) {
+            return { selected: "macos_x64", detected: "macos_x64", uncertainMac: false };
+          }
+          if (/\bapple\s+m[1-9]\b/.test(renderer) && !renderer.includes("software")) {
+            return { selected: "macos_arm64", detected: "macos_arm64", uncertainMac: false };
+          }
+        }
+      } catch (_) {}
+      return { selected: "macos_arm64", detected: null, uncertainMac: true };
+    }
+    return { selected: "win64", detected: null, uncertainMac: false };
+  }
+
+  function setStatus(html, kind) {
+    if (!statusEl) return;
+    statusEl.innerHTML = html;
+    statusEl.className = "fg-status is-visible " + (kind === "warn" ? "is-warn" : "is-ok");
+  }
+
+  async function copyRecipeToClipboard() {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(RECIPE_JSON);
+        return true;
+      } catch (_) {}
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = RECIPE_JSON;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function render() {
+    const cfg = PLATFORMS[selectedPlatform] || PLATFORMS.win64;
+    platButtons.forEach(function(btn) {
+      const key = btn.getAttribute("data-platform");
+      const active = (key === selectedPlatform);
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      const detEl = btn.querySelector(".fg-plat-detected");
+      if (detEl) {
+        detEl.hidden = (key !== detectedPlatform);
+      }
+    });
+    if (downloadBtn) {
+      downloadBtn.textContent = "Download Forge (" + cfg.shortLabel + ")";
+    }
+  }
+
+  const initDet = detectInitialPlatform();
+  detectedPlatform = initDet.detected;
+  selectedPlatform = initDet.selected;
+  macArchUncertain = initDet.uncertainMac;
+  render();
+  if (macArchUncertain) {
+    setStatus(
+      "Your browser hides Mac CPU architecture. Please confirm <strong>macOS Apple Silicon (M1–M4)</strong> vs <strong>macOS Intel</strong> via <strong> → About This Mac</strong> before downloading.",
+      "warn"
+    );
+  }
+
+  if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+    navigator.userAgentData.getHighEntropyValues(["platform", "architecture"]).then(function(vals) {
+      const p = String(vals.platform || "").toLowerCase();
+      const arch = String(vals.architecture || "").toLowerCase();
+      if (p.includes("mac")) {
+        if (arch.includes("arm")) {
+          detectedPlatform = "macos_arm64";
+          macArchUncertain = false;
+        } else if (arch.includes("x86") || arch.includes("intel")) {
+          detectedPlatform = "macos_x64";
+          macArchUncertain = false;
+        }
+      } else if (p.includes("win")) {
+        detectedPlatform = "win64";
+        macArchUncertain = false;
+      }
+      if (!userPickedManually && detectedPlatform) {
+        selectedPlatform = detectedPlatform;
+      }
+      if (!macArchUncertain && statusEl && statusEl.classList.contains("is-warn")) {
+        statusEl.className = "fg-status";
+        statusEl.innerHTML = "";
+      }
+      render();
+    }).catch(function() {});
+  }
+
+  platButtons.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const key = btn.getAttribute("data-platform");
+      if (PLATFORMS[key]) {
+        userPickedManually = true;
+        selectedPlatform = key;
+        render();
+      }
+    });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async function() {
+      const copied = await copyRecipeToClipboard();
+      if (copied) {
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Copied ✓";
+        setStatus("Forge recipe copied to clipboard! Launch ReaBoot and it will load the recipe automatically.", "ok");
+        setTimeout(function() { copyBtn.textContent = prev; }, 2200);
+      } else {
+        setStatus("Could not access clipboard automatically. Expand <strong>Manual recipe JSON</strong> below to copy it.", "warn");
+      }
+    });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", async function() {
+      const cfg = PLATFORMS[selectedPlatform] || PLATFORMS.win64;
+      const copied = await copyRecipeToClipboard();
+      if (copied) {
+        setStatus(
+          "Recipe copied to clipboard! Downloading <code>" + cfg.reabootAsset + "</code>... " +
+          "Run it, choose <strong>Portable</strong> or <strong>Main REAPER</strong>, then click <strong>Start REAPER</strong>.",
+          "ok"
+        );
+      } else {
+        setStatus(
+          "Downloading <code>" + cfg.reabootAsset + "</code>... " +
+          "Click <strong>Copy recipe</strong> before launching ReaBoot so it picks up the Forge recipe.",
+          "warn"
+        );
+      }
+      window.location.href = cfg.reabootUrl;
+    });
+  }
+})();
+</script>

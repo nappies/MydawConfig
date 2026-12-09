@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Release manifest, version.h, and ReaPack index.xml manager for MydawConfig.
 
+Supports both MyDaw (root directory, MyDaw_Extension.ext) and standalone Forge
+(forge/ subdirectory, Forge_Extension.ext) via --product {mydaw,forge}.
+
 Design guarantees:
-- Beta builds NEVER modify MydawConfig/version.h (stable-only endpoint).
+- Beta builds NEVER modify version.h / forge/version.h (stable-only endpoints).
 - Beta entries in index.xml always contain a pre-release tag (-beta.N), so default
   ReaPack users (prereleases=0) and ReaBoot (v=latest) stay on stable.
 - Stable promotions validate SemVer AND exact ReaPack segment-comparison precedence
@@ -22,21 +25,75 @@ from pathlib import Path
 from typing import Any
 
 RAW_BASE = "https://github.com/nappies/MydawConfig/raw/refs/heads/master"
-REQUIRED_STABLE_BINS = (
-    ("win64", "reaper_MyDaw_x64.dll"),
-    ("darwin64", "reaper_MyDaw_x64.dylib"),
-    ("darwin-arm64", "reaper_MyDaw_arm64.dylib"),
-)
-REQUIRED_BETA_BINS = (
-    ("win64", "reaper_MyDaw_x64.dll", "reaper_MyDaw_x64_beta.dll"),
-    ("darwin64", "reaper_MyDaw_x64.dylib", "reaper_MyDaw_x64_beta.dylib"),
-    ("darwin-arm64", "reaper_MyDaw_arm64.dylib", "reaper_MyDaw_arm64_beta.dylib"),
-)
+
 CONFIG_ZIPS = (
     ("win64", "MyDaw/mydaw_config_win64.zip", "mydaw_config_win64.zip"),
     ("darwin64", "MyDaw/mydaw_config_macos_x64.zip", "mydaw_config_macos_x64.zip"),
     ("darwin-arm64", "MyDaw/mydaw_config_macos_arm64.zip", "mydaw_config_macos_arm64.zip"),
 )
+
+PRODUCTS: dict[str, dict[str, Any]] = {
+    "mydaw": {
+        "package_name": "MyDaw_Extension.ext",
+        "subdir": "",
+        "manifest_rel": "release-manifest.json",
+        "version_h_rel": "version.h",
+        # (platform, reapack_target_file, repo_rel_path, manifest_file_key)
+        "stable_bins": (
+            ("win64", "reaper_MyDaw_x64.dll", "reaper_MyDaw_x64.dll", "reaper_MyDaw_x64.dll"),
+            ("darwin64", "reaper_MyDaw_x64.dylib", "reaper_MyDaw_x64.dylib", "reaper_MyDaw_x64.dylib"),
+            ("darwin-arm64", "reaper_MyDaw_arm64.dylib", "reaper_MyDaw_arm64.dylib", "reaper_MyDaw_arm64.dylib"),
+        ),
+        "beta_bins": (
+            ("win64", "reaper_MyDaw_x64.dll", "reaper_MyDaw_x64_beta.dll", "reaper_MyDaw_x64_beta.dll"),
+            ("darwin64", "reaper_MyDaw_x64.dylib", "reaper_MyDaw_x64_beta.dylib", "reaper_MyDaw_x64_beta.dylib"),
+            ("darwin-arm64", "reaper_MyDaw_arm64.dylib", "reaper_MyDaw_arm64_beta.dylib", "reaper_MyDaw_arm64_beta.dylib"),
+        ),
+        "extra_beta_files": [
+            "MyDaw-Windows-x64_beta.exe",
+            "MyDaw-Macos-Arm64_beta.zip",
+            "MyDaw-Macos-x86_64_beta.zip",
+        ],
+        "extra_stable_files": [
+            "MyDaw-Windows-x64.exe",
+            "MyDaw-Macos-Arm64.zip",
+            "MyDaw-Macos-x86_64.zip",
+        ],
+        "old_files": [
+            "reaper_MyDaw_x64_old.dll",
+            "reaper_MyDaw_x64_old.dylib",
+            "reaper_MyDaw_arm64_old.dylib",
+            "MyDaw-Windows-x64_old.exe",
+            "MyDaw-Macos-Arm64_old.zip",
+            "MyDaw-Macos-x86_64_old.zip",
+        ],
+        "supports_config_zips": True,
+    },
+    "forge": {
+        "package_name": "Forge_Extension.ext",
+        "subdir": "forge",
+        "manifest_rel": "forge/release-manifest.json",
+        "version_h_rel": "forge/version.h",
+        "stable_bins": (
+            ("win64", "reaper_Forge_x64.dll", "forge/reaper_Forge_x64.dll", "reaper_Forge_x64.dll"),
+            ("darwin64", "reaper_Forge_x64.dylib", "forge/reaper_Forge_x64.dylib", "reaper_Forge_x64.dylib"),
+            ("darwin-arm64", "reaper_Forge_arm64.dylib", "forge/reaper_Forge_arm64.dylib", "reaper_Forge_arm64.dylib"),
+        ),
+        "beta_bins": (
+            ("win64", "reaper_Forge_x64.dll", "forge/reaper_Forge_x64_beta.dll", "reaper_Forge_x64_beta.dll"),
+            ("darwin64", "reaper_Forge_x64.dylib", "forge/reaper_Forge_x64_beta.dylib", "reaper_Forge_x64_beta.dylib"),
+            ("darwin-arm64", "reaper_Forge_arm64.dylib", "forge/reaper_Forge_arm64_beta.dylib", "reaper_Forge_arm64_beta.dylib"),
+        ),
+        "extra_beta_files": [],
+        "extra_stable_files": [],
+        "old_files": [
+            "reaper_Forge_x64_old.dll",
+            "reaper_Forge_x64_old.dylib",
+            "reaper_Forge_arm64_old.dylib",
+        ],
+        "supports_config_zips": False,
+    },
+}
 
 REAPACK_TOKEN_RE = re.compile(r"\d+|[a-zA-Z]+")
 SEMVER_STABLE_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
@@ -107,10 +164,10 @@ def sha256_and_size(path: Path) -> dict[str, Any]:
     return {"size": path.stat().st_size, "sha256": h.hexdigest()}
 
 
-def collect_file_stats(repo_dir: Path, names: list[str]) -> dict[str, dict[str, Any]]:
+def collect_file_stats(base_dir: Path, names: list[str]) -> dict[str, dict[str, Any]]:
     stats: dict[str, dict[str, Any]] = {}
     for name in names:
-        p = repo_dir / name
+        p = base_dir / name
         if p.is_file():
             stats[name] = sha256_and_size(p)
     return stats
@@ -131,6 +188,7 @@ def load_manifest(manifest_path: Path) -> dict[str, Any]:
 def save_manifest(manifest_path: Path, data: dict[str, Any]) -> None:
     data["schema_version"] = 1
     data["updated_at"] = utc_now_iso()
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
@@ -143,35 +201,55 @@ def read_existing_reaper_version(version_h_path: Path) -> str:
     return "7,5,5,0"
 
 
-def write_stable_version_h(version_h_path: Path, semver: str, commit_sha: str) -> None:
+def write_stable_version_h(
+    version_h_path: Path, semver: str, commit_sha: str, product: str = "mydaw"
+) -> None:
     m = SEMVER_STABLE_RE.match(semver)
     if not m:
         raise ValueError(f"Expected stable SemVer X.Y.Z, got {semver!r}")
     major, minor, patch = m.groups()
-    rea_ver = read_existing_reaper_version(version_h_path)
     commit_val = commit_sha.strip() or "@GIT_COMMIT@"
-    content = (
-        f"#define MYDAW_VERSION {major},{minor},{patch},0\n"
-        f'#define MYDAW_VERSION_STR "{major},{minor},{patch},0\\0"\n'
-        f'#define MYDAW_SEMVER_STR "{semver}"\n'
-        f"#define MYDAW_VERSION_TYPE MYDAW_VERSION_STABLE\n"
-        f'#define MYDAW_VERSION_STABLE   "Stable"\n'
-        f'#define MYDAW_VERSION_UNSTABLE "Pre-release"\n'
-        f'#define GIT_COMMIT "{commit_val}"\n'
-        f"#define REA_VERSION {rea_ver}\n"
-    )
+    version_h_path.parent.mkdir(parents=True, exist_ok=True)
+    if product == "forge":
+        content = (
+            "#pragma once\n\n"
+            f"#define FORGE_VERSION      {major},{minor},{patch},0\n"
+            f'#define FORGE_VERSION_STR  "{major},{minor},{patch},0\\0"\n'
+            f'#define FORGE_SEMVER_STR   "{semver}"\n'
+            f"#define FORGE_VERSION_TYPE FORGE_VERSION_STABLE\n"
+            f'#define FORGE_VERSION_STABLE   "Stable"\n'
+            f'#define FORGE_VERSION_UNSTABLE "Pre-release"\n'
+            f'#define GIT_COMMIT "{commit_val}"\n'
+        )
+    else:
+        rea_ver = read_existing_reaper_version(version_h_path)
+        content = (
+            f"#define MYDAW_VERSION {major},{minor},{patch},0\n"
+            f'#define MYDAW_VERSION_STR "{major},{minor},{patch},0\\0"\n'
+            f'#define MYDAW_SEMVER_STR "{semver}"\n'
+            f"#define MYDAW_VERSION_TYPE MYDAW_VERSION_STABLE\n"
+            f'#define MYDAW_VERSION_STABLE   "Stable"\n'
+            f'#define MYDAW_VERSION_UNSTABLE "Pre-release"\n'
+            f'#define GIT_COMMIT "{commit_val}"\n'
+            f"#define REA_VERSION {rea_ver}\n"
+        )
     version_h_path.write_text(content, encoding="utf-8")
 
 
-def get_existing_versions(index_path: Path) -> list[tuple[str, bool, str]]:
+def get_existing_versions(
+    index_path: Path, package_name: str = "MyDaw_Extension.ext"
+) -> list[tuple[str, bool, str]]:
     tree = ET.parse(index_path)
     root = tree.getroot()
     out: list[tuple[str, bool, str]] = []
-    for ver in root.findall(".//reapack[@name='MyDaw_Extension.ext']/version"):
-        name = ver.attrib.get("name", "")
-        time_attr = ver.attrib.get("time", "")
-        _, is_stable = parse_reapack_version(name)
-        out.append((name, is_stable, time_attr))
+    for pkg in root.findall(".//reapack"):
+        if pkg.attrib.get("name") != package_name:
+            continue
+        for ver in pkg.findall("version"):
+            name = ver.attrib.get("name", "")
+            time_attr = ver.attrib.get("time", "")
+            _, is_stable = parse_reapack_version(name)
+            out.append((name, is_stable, time_attr))
     return out
 
 
@@ -215,7 +293,7 @@ def upsert_version_in_index(
     )
     m_pkg = pkg_re.search(raw)
     if not m_pkg:
-        raise ValueError(f"Could not find <reapack name=\"{package_name}\"> in {index_path}")
+        raise ValueError(f'Could not find <reapack name="{package_name}"> in {index_path}')
 
     pkg_open, pkg_body, pkg_close = m_pkg.groups()
 
@@ -237,30 +315,36 @@ def upsert_version_in_index(
 
 
 def cmd_record_beta(args: argparse.Namespace) -> int:
+    product = getattr(args, "product", "mydaw")
+    cfg = PRODUCTS[product]
     repo_dir = Path(args.repo_dir).resolve()
+    base_dir = repo_dir / cfg["subdir"] if cfg["subdir"] else repo_dir
     index_path = repo_dir / "index.xml"
-    manifest_path = repo_dir / "release-manifest.json"
+    manifest_path = repo_dir / cfg["manifest_rel"]
 
-    for _, _, beta_name in REQUIRED_BETA_BINS:
-        if not (repo_dir / beta_name).is_file():
-            print(f"ERROR: Missing required beta binary: {beta_name}", file=sys.stderr)
+    for _, _, repo_rel_path, _ in cfg["beta_bins"]:
+        if not (repo_dir / repo_rel_path).is_file():
+            print(f"ERROR: Missing required beta binary: {repo_rel_path}", file=sys.stderr)
             return 1
 
     beta_version = normalize_beta_version(args.tag)
     now_iso = utc_now_iso()
 
     sources = [
-        (platform, target_file, beta_name, None)
-        for platform, target_file, beta_name in REQUIRED_BETA_BINS
+        (platform, target_file, repo_rel_path, None)
+        for platform, target_file, repo_rel_path, _ in cfg["beta_bins"]
     ]
     changelog = args.changelog.strip() or f"Beta build from tag {args.tag}"
-    upsert_version_in_index(index_path, beta_version, now_iso, sources, changelog)
+    upsert_version_in_index(
+        index_path,
+        beta_version,
+        now_iso,
+        sources,
+        changelog,
+        package_name=cfg["package_name"],
+    )
 
-    beta_files = [b for _, _, b in REQUIRED_BETA_BINS] + [
-        "MyDaw-Windows-x64_beta.exe",
-        "MyDaw-Macos-Arm64_beta.zip",
-        "MyDaw-Macos-x86_64_beta.zip",
-    ]
+    beta_files = [file_key for _, _, _, file_key in cfg["beta_bins"]] + list(cfg["extra_beta_files"])
     manifest = load_manifest(manifest_path)
     manifest["beta"] = {
         "version": beta_version,
@@ -268,39 +352,43 @@ def cmd_record_beta(args: argparse.Namespace) -> int:
         "commit": args.commit,
         "run_id": args.run_id,
         "published_at": now_iso,
-        "files": collect_file_stats(repo_dir, beta_files),
+        "files": collect_file_stats(base_dir, beta_files),
     }
     save_manifest(manifest_path, manifest)
 
-    print(f"Recorded beta {beta_version} (tag={args.tag}) in release-manifest.json and index.xml.")
+    print(
+        f"Recorded {product} beta {beta_version} (tag={args.tag}) in "
+        f"{cfg['manifest_rel']} and index.xml ({cfg['package_name']})."
+    )
     return 0
 
 
 def cmd_validate_promote_version(args: argparse.Namespace) -> int:
+    product = getattr(args, "product", "mydaw")
+    cfg = PRODUCTS[product]
     repo_dir = Path(args.repo_dir).resolve()
     index_path = repo_dir / "index.xml"
     version = args.version.strip()
 
     if not SEMVER_STABLE_RE.match(version):
         print(
-            f"ERROR: Stable version must match SemVer X.Y.Z (e.g. 3.0.0 or 2.530.0), got {version!r}",
+            f"ERROR: Stable version must match SemVer X.Y.Z (e.g. 1.0.0 or 3.0.0), got {version!r}",
             file=sys.stderr,
         )
         return 1
 
-    existing = get_existing_versions(index_path)
+    existing = get_existing_versions(index_path, package_name=cfg["package_name"])
     stable_versions = [v for v, is_stable, _ in existing if is_stable]
     for prev in stable_versions:
         if compare_reapack_versions(version, prev) <= 0:
             print(
                 f"ERROR: Target stable version {version!r} is NOT newer than existing stable version "
-                f"{prev!r} under ReaPack segment comparison! "
-                f"(Note: 2.6.0 < 2.520 because 6 < 520; use >= 3.0.0 or >= 2.530.0.)",
+                f"{prev!r} in {cfg['package_name']} under ReaPack segment comparison!",
                 file=sys.stderr,
             )
             return 1
 
-    print(f"Validated target stable version {version} > {stable_versions}")
+    print(f"Validated {product} target stable version {version} > {stable_versions}")
     return 0
 
 
@@ -308,24 +396,33 @@ def cmd_promote(args: argparse.Namespace) -> int:
     if cmd_validate_promote_version(args) != 0:
         return 1
 
+    product = getattr(args, "product", "mydaw")
+    cfg = PRODUCTS[product]
     repo_dir = Path(args.repo_dir).resolve()
+    base_dir = repo_dir / cfg["subdir"] if cfg["subdir"] else repo_dir
     index_path = repo_dir / "index.xml"
-    version_h_path = repo_dir / "version.h"
-    manifest_path = repo_dir / "release-manifest.json"
+    version_h_path = repo_dir / cfg["version_h_rel"]
+    manifest_path = repo_dir / cfg["manifest_rel"]
     version = args.version.strip()
     now_iso = utc_now_iso()
 
-    for _, stable_name in REQUIRED_STABLE_BINS:
-        if not (repo_dir / stable_name).is_file():
-            print(f"ERROR: Missing promoted stable binary: {stable_name}", file=sys.stderr)
+    for _, _, repo_rel_path, _ in cfg["stable_bins"]:
+        if not (repo_dir / repo_rel_path).is_file():
+            print(f"ERROR: Missing promoted stable binary: {repo_rel_path}", file=sys.stderr)
             return 1
 
     ext_sources: list[tuple[str, str, str, str | None]] = [
-        (platform, stable_name, stable_name, None)
-        for platform, stable_name in REQUIRED_STABLE_BINS
+        (platform, target_file, repo_rel_path, None)
+        for platform, target_file, repo_rel_path, _ in cfg["stable_bins"]
     ]
     config_sources: list[tuple[str, str, str, str | None]] = []
     if args.include_config_zips:
+        if not cfg["supports_config_zips"]:
+            print(
+                f"ERROR: --include-config-zips is not supported for --product {product}",
+                file=sys.stderr,
+            )
+            return 1
         for platform, target_path, repo_zip in CONFIG_ZIPS:
             if not (repo_dir / repo_zip).is_file():
                 print(f"ERROR: --include-config-zips set, but missing {repo_zip}", file=sys.stderr)
@@ -338,9 +435,14 @@ def cmd_promote(args: argparse.Namespace) -> int:
     commit_sha = args.commit or prev_beta.get("commit", "")
     source_tag = prev_beta.get("tag", version)
 
-    write_stable_version_h(version_h_path, version, commit_sha)
+    write_stable_version_h(version_h_path, version, commit_sha, product=product)
     upsert_version_in_index(
-        index_path, version, now_iso, ext_sources, args.changelog or "", package_name="MyDaw_Extension.ext"
+        index_path,
+        version,
+        now_iso,
+        ext_sources,
+        args.changelog or "",
+        package_name=cfg["package_name"],
     )
     if config_sources:
         upsert_version_in_index(
@@ -352,24 +454,15 @@ def cmd_promote(args: argparse.Namespace) -> int:
             package_name="MyDaw_Config.zip",
         )
 
-    stable_files = [s for _, s in REQUIRED_STABLE_BINS] + [
-        "MyDaw-Windows-x64.exe",
-        "MyDaw-Macos-Arm64.zip",
-        "MyDaw-Macos-x86_64.zip",
-    ]
-    old_files = [
-        "reaper_MyDaw_x64_old.dll",
-        "reaper_MyDaw_x64_old.dylib",
-        "reaper_MyDaw_arm64_old.dylib",
-        "MyDaw-Windows-x64_old.exe",
-        "MyDaw-Macos-Arm64_old.zip",
-        "MyDaw-Macos-x86_64_old.zip",
-    ]
+    stable_files = [file_key for _, _, _, file_key in cfg["stable_bins"]] + list(
+        cfg["extra_stable_files"]
+    )
+    old_files = list(cfg["old_files"])
 
     if prev_prod:
         old_entry = dict(prev_prod)
         old_entry["demoted_at"] = now_iso
-        old_entry["files"] = collect_file_stats(repo_dir, old_files)
+        old_entry["files"] = collect_file_stats(base_dir, old_files)
         manifest["old"] = old_entry
 
     manifest["prod"] = {
@@ -377,44 +470,77 @@ def cmd_promote(args: argparse.Namespace) -> int:
         "promoted_from_tag": source_tag,
         "commit": commit_sha,
         "published_at": now_iso,
-        "files": collect_file_stats(repo_dir, stable_files),
+        "files": collect_file_stats(base_dir, stable_files),
     }
     if not args.keep_beta:
         manifest["beta"] = None
 
     save_manifest(manifest_path, manifest)
-    print(f"Promoted stable {version} -> updated version.h, index.xml, and release-manifest.json.")
+    print(
+        f"Promoted {product} stable {version} -> updated {cfg['version_h_rel']}, "
+        f"index.xml ({cfg['package_name']}), and {cfg['manifest_rel']}."
+    )
     return 0
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
     repo_dir = Path(args.repo_dir).resolve()
     index_path = repo_dir / "index.xml"
-    manifest_path = repo_dir / "release-manifest.json"
 
-    versions = get_existing_versions(index_path)
-    if not versions:
-        print("ERROR: No <version> entries found in index.xml", file=sys.stderr)
+    tree = ET.parse(index_path)
+    root = tree.getroot()
+    packages = root.findall(".//reapack")
+    if not packages:
+        print("ERROR: No <reapack> entries found in index.xml", file=sys.stderr)
         return 1
 
-    bad_times = [(v, t) for v, _, t in versions if not ISO_UTC_RE.match(t)]
+    total_versions = 0
+    mydaw_versions = 0
+    bad_times: list[tuple[str, str, str]] = []
+    pkg_summary: list[str] = []
+
+    for pkg in packages:
+        pkg_name = pkg.attrib.get("name", "<unnamed>")
+        ver_elems = pkg.findall("version")
+        for ver in ver_elems:
+            name = ver.attrib.get("name", "")
+            time_attr = ver.attrib.get("time", "")
+            parse_reapack_version(name)
+            if not ISO_UTC_RE.match(time_attr):
+                bad_times.append((pkg_name, name, time_attr))
+        count = len(ver_elems)
+        total_versions += count
+        if pkg_name == "MyDaw_Extension.ext":
+            mydaw_versions = count
+        pkg_summary.append(f"{pkg_name}={count}")
+
+    if mydaw_versions == 0:
+        print("ERROR: No <version> entries found in MyDaw_Extension.ext", file=sys.stderr)
+        return 1
+
     if bad_times:
         print(f"ERROR: Non-ISO-8601 timestamps in index.xml: {bad_times}", file=sys.stderr)
         return 1
 
-    if manifest_path.is_file():
-        json.loads(manifest_path.read_text(encoding="utf-8"))
+    for mf_rel in ("release-manifest.json", "forge/release-manifest.json"):
+        mf_path = repo_dir / mf_rel
+        if mf_path.is_file():
+            json.loads(mf_path.read_text(encoding="utf-8"))
 
-    print(f"Validation OK: {len(versions)} version(s) in index.xml, valid ISO-8601 UTC timestamps.")
+    print(
+        f"Validation OK: {total_versions} version(s) across {len(packages)} package(s) "
+        f"({', '.join(pkg_summary)}), valid ISO-8601 UTC timestamps."
+    )
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="MyDaw MydawConfig release automation helper")
+    parser = argparse.ArgumentParser(description="MyDaw & Forge MydawConfig release automation helper")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_beta = sub.add_parser("record-beta")
     p_beta.add_argument("--repo-dir", required=True)
+    p_beta.add_argument("--product", choices=("mydaw", "forge"), default="mydaw")
     p_beta.add_argument("--tag", required=True)
     p_beta.add_argument("--commit", default="")
     p_beta.add_argument("--run-id", default="")
@@ -422,10 +548,12 @@ def main() -> int:
 
     p_check = sub.add_parser("validate-promote-version")
     p_check.add_argument("--repo-dir", required=True)
+    p_check.add_argument("--product", choices=("mydaw", "forge"), default="mydaw")
     p_check.add_argument("--version", required=True)
 
     p_prom = sub.add_parser("promote")
     p_prom.add_argument("--repo-dir", required=True)
+    p_prom.add_argument("--product", choices=("mydaw", "forge"), default="mydaw")
     p_prom.add_argument("--version", required=True)
     p_prom.add_argument("--changelog", default="")
     p_prom.add_argument("--commit", default="")

@@ -81,6 +81,20 @@
         <source platform="darwin-arm64" file="reaper_MyDaw_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/reaper_MyDaw_arm64_beta.dylib</source>
       </version>
     </reapack>
+
+    <reapack name="Forge_Extension.ext" type="extension" desc="Forge (Standalone)">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 Forge (Standalone) REAPER extension\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Standalone Forge audio and MIDI workflow extension for REAPER. Installs only into UserPlugins without modifying your existing REAPER theme, keymaps, or configuration.\par}
+}
+]]></description>
+        <link rel="website" href="https://sineforge.art/">Product page</link>
+      </metadata>
+    </reapack>
   </category>
 
   <category name="Data">
