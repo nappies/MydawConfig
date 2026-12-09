@@ -1,0 +1,10 @@
+{
+  "name": "Forge",
+  "sub_title": "Standalone Forge audio/MIDI workflow extension for REAPER",
+  "description": "Installs REAPER (Main or Portable), ReaPack, and the standalone Forge extension without modifying your existing REAPER theme, keymaps, or config.",
+  "website": "https://sineforge.art/",
+  "skip_additional_packages": true,
+  "required_packages": [
+    "https://raw.githubusercontent.com/nappies/MydawConfig/master/index.xml#p=Extensions/Forge_Extension.ext&v=latest"
+  ]
+}

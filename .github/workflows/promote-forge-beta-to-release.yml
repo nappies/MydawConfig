@@ -1,0 +1,126 @@
+name: Promote Forge Beta to Stable Release
+
+# Trigger: manual run via GitHub Actions UI ("Run workflow").
+# Effect (atomic, strictly scoped to forge/ and index.xml Forge_Extension.ext):
+#   1. Validates target SemVer (strictly > previous stable in ReaPack) and checks
+#      all 3 platform forge/reaper_Forge_*_beta.{dll,dylib} binaries exist.
+#   2. Current forge/ stable files -> renamed to forge/*_old.{dll,dylib}
+#   3. Beta files forge/*_beta.{dll,dylib} -> promoted to forge/*.{dll,dylib}
+#   4. Updates forge/version.h (stable only), index.xml (Forge_Extension.ext),
+#      and forge/release-manifest.json in one commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable SemVer version for Forge (e.g. 1.0.0)'
+        required: true
+        type: string
+      changelog:
+        description: 'ReaPack changelog entries (multiline supported)'
+        required: false
+        default: ''
+        type: string
+      keep_beta_files:
+        description: 'Keep forge/*_beta files alongside promoted stable files'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  promote-forge-beta-to-release:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout MydawConfig
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        fetch-depth: 1
+
+    - name: Pre-flight validation (SemVer + required Forge beta artifacts)
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        for req in \
+          forge/reaper_Forge_x64_beta.dll \
+          forge/reaper_Forge_x64_beta.dylib \
+          forge/reaper_Forge_arm64_beta.dylib; do
+          if [ ! -f "$req" ]; then
+            echo "ERROR: Missing required Forge beta binary: $req" >&2
+            exit 1
+          fi
+        done
+        python3 .github/scripts/release_utils.py validate-promote-version \
+          --product forge \
+          --repo-dir . \
+          --version "$TARGET_VERSION"
+
+    - name: Promote Forge beta assets to stable (and demote previous stable to _old)
+      env:
+        KEEP_BETA: ${{ inputs.keep_beta_files }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        promote_forge() {
+          local ext="$1"
+          echo "--- Processing forge/*_beta.$ext files ---"
+          for beta_file in forge/reaper_Forge_*_beta."$ext"; do
+            base="${beta_file%_beta.$ext}"
+            release_file="${base}.${ext}"
+            old_file="${base}_old.${ext}"
+            echo "Beta file found: $beta_file"
+            if [ -f "$release_file" ]; then
+              echo "  Demoting $release_file -> $old_file"
+              git mv -f "$release_file" "$old_file"
+            else
+              echo "  No existing stable file $release_file found; skipping demotion."
+            fi
+            if [ "$KEEP_BETA" = "true" ]; then
+              echo "  Copying $beta_file -> $release_file (keeping beta)"
+              cp -f "$beta_file" "$release_file"
+            else
+              echo "  Promoting $beta_file -> $release_file"
+              git mv -f "$beta_file" "$release_file"
+            fi
+          done
+        }
+        promote_forge "dll"
+        promote_forge "dylib"
+
+    - name: Update forge/version.h, index.xml, and forge/release-manifest.json
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
+        CHANGELOG_TEXT: ${{ inputs.changelog }}
+        KEEP_BETA: ${{ inputs.keep_beta_files }}
+      run: |
+        set -euo pipefail
+        EXTRA_ARGS=()
+        if [ "$KEEP_BETA" = "true" ]; then
+          EXTRA_ARGS+=(--keep-beta)
+        fi
+        python3 .github/scripts/release_utils.py promote \
+          --product forge \
+          --repo-dir . \
+          --version "$TARGET_VERSION" \
+          --changelog "$CHANGELOG_TEXT" \
+          "${EXTRA_ARGS[@]}"
+        python3 .github/scripts/release_utils.py validate --repo-dir .
+
+    - name: Commit and Push
+      env:
+        TARGET_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -A -- forge index.xml
+        if git diff --staged --quiet; then
+          echo "No changes to commit."
+        else
+          git commit -m "release(forge-stable): promote Forge beta -> ${TARGET_VERSION} (update forge/version.h, index.xml, manifest)"
+          git push
+        fi
