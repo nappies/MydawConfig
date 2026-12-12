@@ -140,6 +140,13 @@
         <source platform="darwin64" file="reaper_Forge_x64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/forge/reaper_Forge_x64.dylib</source>
         <source platform="darwin-arm64" file="reaper_Forge_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/forge/reaper_Forge_arm64.dylib</source>
       </version>
+
+      <version name="1.0.1-beta.1" author="SineForge" time="2026-12-12T12:35:49Z">
+        <changelog><![CDATA[Beta build from tag 1.0.1-beta.1]]></changelog>
+        <source platform="win64" file="reaper_Forge_x64.dll">https://github.com/nappies/MydawConfig/raw/refs/heads/master/forge/reaper_Forge_x64_beta.dll</source>
+        <source platform="darwin64" file="reaper_Forge_x64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/forge/reaper_Forge_x64_beta.dylib</source>
+        <source platform="darwin-arm64" file="reaper_Forge_arm64.dylib">https://github.com/nappies/MydawConfig/raw/refs/heads/master/forge/reaper_Forge_arm64_beta.dylib</source>
+      </version>
     </reapack>
   </category>
 
