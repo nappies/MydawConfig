@@ -96,8 +96,6 @@ jobs:
         }
         promote "dll"
         promote "dylib"
-        promote "exe"
-        promote "zip"
 
     - name: Update version.h, index.xml, and release-manifest.json
       env:
