@@ -1,66 +1,46 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-13T14:39:42Z",
+  "updated_at": "2026-12-13T14:50:02Z",
   "prod": {
-    "version": "2.600.1",
-    "promoted_from_tag": "2.600.1-beta.1",
-    "commit": "66d0c182c46c44621aa8a17a09fa7565ce4233dc",
-    "published_at": "2026-12-12T12:36:56Z",
+    "version": "2.600.2",
+    "promoted_from_tag": "2.600.2-beta.1",
+    "commit": "a7db8e9e8bc4b987acad15b88fcf1bce7479bf94",
+    "published_at": "2026-12-13T14:50:02Z",
     "files": {
       "reaper_MyDaw_x64.dll": {
-        "size": 9600000,
-        "sha256": "c6cf7ddfbf65b53c2ae5388dfaba7a8bab4029212b44dac83167d1115c826f26"
-      },
-      "reaper_MyDaw_x64.dylib": {
-        "size": 10179752,
-        "sha256": "ffb0d1de83a651edfd8f3722671b863726701630000d111e23da4ed701a1051a"
-      },
-      "reaper_MyDaw_arm64.dylib": {
-        "size": 9406344,
-        "sha256": "008f00fde9bced43bb768b86c19d28a01aa23ecfbfbee2872a1a13c5db79f6fe"
-      }
-    }
-  },
-  "beta": {
-    "version": "2.600.2-beta.1",
-    "tag": "2.600.2-beta.1",
-    "commit": "a7db8e9e8bc4b987acad15b88fcf1bce7479bf94",
-    "run_id": "49121947252",
-    "published_at": "2026-12-13T14:39:42Z",
-    "files": {
-      "reaper_MyDaw_x64_beta.dll": {
         "size": 9606656,
         "sha256": "22f91f12e1e3573fc67f07257bec2e4c81fa89592b13a3d6e7575474121ddfcf"
       },
-      "reaper_MyDaw_x64_beta.dylib": {
+      "reaper_MyDaw_x64.dylib": {
         "size": 10185984,
         "sha256": "f37f8cc663c53ca7f1b3e6a01dcc6c68989bded2f0a738095d002e4b0cdd6d65"
       },
-      "reaper_MyDaw_arm64_beta.dylib": {
+      "reaper_MyDaw_arm64.dylib": {
         "size": 9408024,
         "sha256": "e175b8ae627658186c8d0f6552b60105af9c4ea12ce59311b7cdfd70ff325779"
       }
     }
   },
+  "beta": null,
   "old": {
-    "version": "2.600.0",
-    "promoted_from_tag": "2.600.0-beta.5",
-    "commit": "6123a5f6defb0e349ec8704255a1691dd15f5f43",
-    "published_at": "2026-12-11T13:49:15Z",
+    "version": "2.600.1",
+    "promoted_from_tag": "2.600.1-beta.1",
+    "commit": "66d0c182c46c44621aa8a17a09fa7565ce4233dc",
+    "published_at": "2026-12-12T12:36:56Z",
     "files": {
       "reaper_MyDaw_x64_old.dll": {
-        "size": 9593856,
-        "sha256": "7068642e138206c9f4d2b1d20d626a0067a28989193d0c4bfe116c1b337e336d"
+        "size": 9600000,
+        "sha256": "c6cf7ddfbf65b53c2ae5388dfaba7a8bab4029212b44dac83167d1115c826f26"
       },
       "reaper_MyDaw_x64_old.dylib": {
-        "size": 10175656,
-        "sha256": "34c9134d278d55962cbec901dae3a29a6c6e999a9d9ebc86f95910f23d89e42b"
+        "size": 10179752,
+        "sha256": "ffb0d1de83a651edfd8f3722671b863726701630000d111e23da4ed701a1051a"
       },
       "reaper_MyDaw_arm64_old.dylib": {
         "size": 9406344,
-        "sha256": "b2db9e8a71fea7852afb797c219284e1dcf28f613e8c9628fd8e5109dd7878fd"
+        "sha256": "008f00fde9bced43bb768b86c19d28a01aa23ecfbfbee2872a1a13c5db79f6fe"
       }
     },
-    "demoted_at": "2026-12-12T12:36:56Z"
+    "demoted_at": "2026-12-13T14:50:02Z"
   }
 }
