@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "channel": "prod",
+  "version": "2.600.3",
+  "stub_tag": "latest",
+  "source_commit": "e2f832b62144c079a0ea0d3c3c3e8809023b9b1c",
+  "built_at": "2026-12-16T13:23:27Z",
+  "files": {
+    "MyDaw_Offline_Setup_win64.exe": {
+      "platform": "win64",
+      "size": 17462124,
+      "sha256": "42f65f348da9f476de764c9d89f82f09d2f3e4d225e92fae38da10954e959bb8",
+      "plugin_source": "reaper_MyDaw_x64.dll",
+      "config_source": "mydaw_config_win64.zip"
+    },
+    "MyDaw_Offline_Setup_macos_arm64.app.zip": {
+      "platform": "macos_arm64",
+      "size": 15349909,
+      "sha256": "d7c3dc8bcfd20babc4ee422e368ccd25aa9b91875bc0dc5892a0ce4aa824dcfc",
+      "plugin_source": "reaper_MyDaw_arm64.dylib",
+      "config_source": "mydaw_config_macos_arm64.zip"
+    },
+    "MyDaw_Offline_Setup_macos_x64.app.zip": {
+      "platform": "macos_x64",
+      "size": 15647195,
+      "sha256": "1fc3fae1022ab969c22e7c8bf24acab864a5982fa7ba43da9ee83b3a4f604d96",
+      "plugin_source": "reaper_MyDaw_x64.dylib",
+      "config_source": "mydaw_config_macos_x64.zip"
+    }
+  }
+}
