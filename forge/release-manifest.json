@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T13:28:12Z",
+  "updated_at": "2027-01-01T16:55:39Z",
   "prod": {
     "version": "1.0.3",
     "promoted_from_tag": "1.0.3-beta.1",
@@ -21,7 +21,27 @@
       }
     }
   },
-  "beta": null,
+  "beta": {
+    "version": "1.0.4-beta.1",
+    "tag": "1.0.4-beta.1",
+    "commit": "d8419b6483c92d4263c85132953a95c5be4379e3",
+    "run_id": "53168316233",
+    "published_at": "2027-01-01T16:55:39Z",
+    "files": {
+      "reaper_Forge_x64_beta.dll": {
+        "size": 5816832,
+        "sha256": "2243d7407d70b959da127005a24fd523cbfcc3d135cdcbce58e76e4fc799d85d"
+      },
+      "reaper_Forge_x64_beta.dylib": {
+        "size": 8425776,
+        "sha256": "8c9d301690be9e69a1d60a0356be8cb47448e5bb9bea918e34717cc43d9ce62e"
+      },
+      "reaper_Forge_arm64_beta.dylib": {
+        "size": 7768392,
+        "sha256": "dbef2a72f0652db03c81a77413bf2a223e907963c024a9e1dffaf095a8a95471"
+      }
+    }
+  },
   "old": {
     "version": "1.0.2",
     "promoted_from_tag": "1.0.2-beta.1",
