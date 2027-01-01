@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T13:22:20Z",
+  "updated_at": "2027-01-01T16:46:31Z",
   "prod": {
     "version": "2.600.3",
     "promoted_from_tag": "2.600.3-beta.1",
@@ -21,7 +21,27 @@
       }
     }
   },
-  "beta": null,
+  "beta": {
+    "version": "2.600.4-beta.1",
+    "tag": "2.600.4-beta.1",
+    "commit": "6e490ad643cf00631138b1be0fc89691a666df59",
+    "run_id": "53167183600",
+    "published_at": "2027-01-01T16:46:31Z",
+    "files": {
+      "reaper_MyDaw_x64_beta.dll": {
+        "size": 9634304,
+        "sha256": "9c6a4b601559fd4b16aecc125780c0b5196cd71b19500198c08f3a176a02ae55"
+      },
+      "reaper_MyDaw_x64_beta.dylib": {
+        "size": 10217112,
+        "sha256": "f172935ee7238a33df884a59eced4ffb1f4e7500d38c59b2e8f4f44e3fee6f6b"
+      },
+      "reaper_MyDaw_arm64_beta.dylib": {
+        "size": 9426888,
+        "sha256": "90364a1dda3330b7657ca17fe2eea85b4e4c37caa99d6f3efddc0d2a456a760f"
+      }
+    }
+  },
   "old": {
     "version": "2.600.2",
     "promoted_from_tag": "2.600.2-beta.1",
