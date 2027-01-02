@@ -1,66 +1,46 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T16:55:39Z",
+  "updated_at": "2027-01-02T12:03:43Z",
   "prod": {
-    "version": "1.0.3",
-    "promoted_from_tag": "1.0.3-beta.1",
-    "commit": "debfe5a500b49adce8b96f102d28f08d48129b38",
-    "published_at": "2026-12-16T13:28:12Z",
+    "version": "1.0.4",
+    "promoted_from_tag": "1.0.4-beta.1",
+    "commit": "d8419b6483c92d4263c85132953a95c5be4379e3",
+    "published_at": "2027-01-02T12:03:43Z",
     "files": {
       "reaper_Forge_x64.dll": {
-        "size": 5795328,
-        "sha256": "9e10184e30ac2fd0db3d322da144adef6634a606f0b0ea1355a72abc79ae3160"
-      },
-      "reaper_Forge_x64.dylib": {
-        "size": 8394008,
-        "sha256": "382aaf5c7ec6fd17ee06b1b1ab7224ddeb3fed35f3846e03e7e04cde73b2aace"
-      },
-      "reaper_Forge_arm64.dylib": {
-        "size": 7748904,
-        "sha256": "ff01072e46faf54f298ddf3c8d4207efd5fef273b986b09fc82e4bb14cabc0ad"
-      }
-    }
-  },
-  "beta": {
-    "version": "1.0.4-beta.1",
-    "tag": "1.0.4-beta.1",
-    "commit": "d8419b6483c92d4263c85132953a95c5be4379e3",
-    "run_id": "53168316233",
-    "published_at": "2027-01-01T16:55:39Z",
-    "files": {
-      "reaper_Forge_x64_beta.dll": {
         "size": 5816832,
         "sha256": "2243d7407d70b959da127005a24fd523cbfcc3d135cdcbce58e76e4fc799d85d"
       },
-      "reaper_Forge_x64_beta.dylib": {
+      "reaper_Forge_x64.dylib": {
         "size": 8425776,
         "sha256": "8c9d301690be9e69a1d60a0356be8cb47448e5bb9bea918e34717cc43d9ce62e"
       },
-      "reaper_Forge_arm64_beta.dylib": {
+      "reaper_Forge_arm64.dylib": {
         "size": 7768392,
         "sha256": "dbef2a72f0652db03c81a77413bf2a223e907963c024a9e1dffaf095a8a95471"
       }
     }
   },
+  "beta": null,
   "old": {
-    "version": "1.0.2",
-    "promoted_from_tag": "1.0.2-beta.1",
-    "commit": "ac0004f5e865668b5dc84263181662d2d6228fbc",
-    "published_at": "2026-12-13T14:52:31Z",
+    "version": "1.0.3",
+    "promoted_from_tag": "1.0.3-beta.1",
+    "commit": "debfe5a500b49adce8b96f102d28f08d48129b38",
+    "published_at": "2026-12-16T13:28:12Z",
     "files": {
       "reaper_Forge_x64_old.dll": {
-        "size": 5795840,
-        "sha256": "d83a2847a6cc9483f81175e03440a2f98de1ad32af64c786c56c6bbd298e7a46"
+        "size": 5795328,
+        "sha256": "9e10184e30ac2fd0db3d322da144adef6634a606f0b0ea1355a72abc79ae3160"
       },
       "reaper_Forge_x64_old.dylib": {
         "size": 8394008,
-        "sha256": "2bafde88677abbad99d02b6dc7bebad7dba3c4fe0a5313b0cf22a8f3a6815134"
+        "sha256": "382aaf5c7ec6fd17ee06b1b1ab7224ddeb3fed35f3846e03e7e04cde73b2aace"
       },
       "reaper_Forge_arm64_old.dylib": {
         "size": 7748904,
-        "sha256": "142577365153cc3efc368ca9f5f9d1e239a5cdf82925f88cb527de144ad5d2ab"
+        "sha256": "ff01072e46faf54f298ddf3c8d4207efd5fef273b986b09fc82e4bb14cabc0ad"
       }
     },
-    "demoted_at": "2026-12-16T13:28:12Z"
+    "demoted_at": "2027-01-02T12:03:43Z"
   }
 }
